@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bahar Lisansüstü Ders Seçimi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: resmî, sakin, toplantıda perdeye yansıtılabilir; büyük dokunma alanları
+   IDEA: bölüm görevlendirme çizelgesi; her program bir satır, her ders bir seçenek
+   PICTURE: seçili hocanın dört program kartı, ekranın ana gövdesi
+   COLOUR and TYPE: beyaz zemin, siyah mürekkep, sinyal kırmızısı uyarı, yeşil geçen bahar; Archivo
+   LAYOUT: üstte isim şeridi, altında dört kart; yönetim sekmesinde durum çizelgesi */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#eee);--mut:light-dark(#666,#a0a0a0);--line:light-dark(#d8d8d8,#333);--soft:light-dark(#f4f4f4,#1a1a1a);--red:#e4002b;--grn:light-dark(#0a7a32,#4cc276);--grnbg:light-dark(#e9f6ee,#10261a);--redbg:light-dark(#fdecef,#2a0d13)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+header{border-top:8px solid var(--ink);padding:22px max(4vw,16px) 12px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(26px,3.6vw,40px);line-height:1.05;margin:0;font-stretch:112%;font-weight:800;text-wrap:balance}
+.sub{color:var(--mut);margin:6px 0 0;font-size:15px}
+.tabs{display:flex;gap:6px}
+.tabs button,.btn{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:600}
+.tabs button[aria-pressed=true],.btn.pri{background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.band{padding:16px max(4vw,16px) 40px}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-bottom:22px}
+.nm{font:inherit;text-align:left;min-height:52px;padding:8px 12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}
+.nm[aria-pressed=true]{border:2px solid var(--ink);background:var(--bg);font-weight:700}
+.nm small{font-size:13px;color:var(--mut);white-space:nowrap}.nm small.ok{color:var(--grn);font-weight:700}
+.who{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px;border-bottom:3px solid var(--ink);padding-bottom:8px;margin-bottom:16px}
+.who h2{margin:0;font-size:clamp(22px,2.6vw,30px);font-stretch:108%}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:18px}
+.card{border:1px solid var(--line);border-top:4px solid var(--ink);padding:14px 16px 16px}
+.card h3{margin:0 0 2px;font-size:19px}.card .meta{font-size:13px;color:var(--mut);margin-bottom:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:10px 8px;border-top:1px solid var(--line);cursor:pointer}
+.opt input{width:20px;height:20px;margin-top:3px;accent-color:var(--ink);flex:none}
+.opt.dis{cursor:default;opacity:.62}
+.opt .c{font-weight:700;white-space:nowrap;font-size:15px}
+.opt .t{display:block}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;margin:4px 6px 0 0}
+.tag.g{background:var(--redbg);color:var(--red)}.tag.p{background:var(--grnbg);color:var(--grn)}.tag.z{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.opt.none{font-style:italic}
+.ek{padding:4px 8px 12px 40px;display:grid;gap:8px}.ek select,.ek input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}.man{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:8px}
+.empty{color:var(--mut);font-size:15px;padding:8px 0;border-top:1px solid var(--line)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.msg{font-size:15px;color:var(--mut)}.msg.err{color:var(--red)}
+.hint{font-size:15px;color:var(--mut);max-width:70ch}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 8px;text-align:left;vertical-align:top}
+th{border-bottom:2px solid var(--ink);font-size:13px}
+td.w{color:var(--red);font-weight:700}td.ok{font-weight:600}td.na{color:var(--mut)}
+.scroll{overflow-x:auto}
+.stats{display:flex;flex-wrap:wrap;gap:28px;margin:4px 0 18px}
+.stats b{display:block;font-size:clamp(34px,5vw,52px);line-height:1;font-stretch:112%}
+.stats span{font-size:14px;color:var(--mut)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+.lnk{font:inherit;font-size:14px;background:none;border:0;color:var(--red);text-decoration:underline;cursor:pointer;min-height:36px}
+.net{font-size:14px;color:var(--red);margin:0 0 12px}
+form.login{display:flex;flex-wrap:wrap;gap:10px;align-items:center;max-width:520px}
+form.login input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);flex:1}
+.conf{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:9}
+.conf>div{background:var(--bg);border-top:6px solid var(--red);padding:20px;max-width:440px;width:100%}
+</style>
+<script id="mo">new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div>
+    <h1>2026-2027 Bahar Lisansüstü Ders Seçimi</h1>
+    <p class="sub">Türkçe Eğitimi Bilim Dalı. Her öğretim üyesi her programda en fazla bir ders açabilir.</p>
+  </div>
+  <div class="tabs"><button id="tSec" aria-pressed="true">Ders seçimi</button><button id="tYon" aria-pressed="false">Yönetici paneli</button></div>
+</header>
+<main class="band">
+  <p class="net" id="net"></p>
+  <section id="vSec">
+    <div class="names" id="names"></div>
+    <div id="panel"><p class="hint">Adınızı seçiniz. Dört programdaki derslerinizi görüp her program için bir ders ya da "Bu programda ders açmayacağım" seçeneğini işaretleyiniz. Listede olmayan bir dersi açacaksanız "Listede olmayan bir dersi açacağım" seçeneğini kullanınız. Ardından Kaydet düğmesine basınız.</p></div>
+  </section>
+  <section id="vYon" hidden>
+    <form class="login" id="login"><label for="pin" style="flex-basis:100%">Yönetici şifresi</label><input id="pin" type="password" autocomplete="current-password"><button class="btn pri">Giriş</button><span class="msg" id="aMsg"></span></form>
+    <div id="adm" hidden>
+      <div class="stats" id="stats"></div>
+      <div class="bar" style="margin:0 0 16px">
+        <button class="btn pri" id="dDoc">Görevlendirme çizelgesini indir (.docx)</button>
+        <button class="btn" id="dCsv">Kararları indir (.csv)</button>
+        <button class="btn" id="dRef">Yenile</button>
+        <span class="msg" id="dMsg"></span>
+      </div>
+      <p class="msg" id="dWarn"></p>
+      <div class="scroll"><table class="stack" id="mat"></table></div>
+    </div>
+  </section>
+</main>
+<div class="conf" id="conf" hidden><div><p id="confT"></p><div class="bar"><button class="btn pri" id="confY">Sil</button><button class="btn" id="confN">Vazgeç</button></div></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+// Apps Script web uygulaması adresini tırnak içine yapıştırınız. Boş bırakılırsa sayfa deneme kipinde çalışır.
+const API_URL='https://script.google.com/macros/s/AKfycbwCm5wy1MeNCBycQIKnNGky3hxFR3EKqlokRUwsLnQZUHUpdVlU2WV03LnlA9yr7sDw/exec';
+const P={TYL:'Türkçe Eğitimi Tezli YL',DR:'Türkçe Eğitimi Doktora',YTR:'Yurt Dışındaki Türk Çocuklarına Türkçe Öğretimi Tezli YL',YTO:'Yabancı Dil Olarak Türkçe Öğretimi Tezli YL'};
+const FULL={TYL:'TÜRKÇE EĞİTİMİ TEZLİ YÜKSEK LİSANS',DR:'TÜRKÇE EĞİTİMİ DOKTORA',YTR:'YURT DIŞINDAKİ TÜRK ÇOCUKLARINA TÜRKÇE ÖĞRETİMİ TEZLİ YÜKSEK LİSANS',YTO:'YABANCI DİL OLARAK TÜRKÇE ÖĞRETİMİ TEZLİ YÜKSEK LİSANS'};
+const H={TEP:'Prof. Dr. Yusuf TEPELİ',CAN:'Prof. Dr. Mehmet CANBULAT',ARS:'Prof. Dr. Tülin ARSEVEN',GUV:'Doç. Dr. Ahmet Zeki GÜVEN',DIR:'Doç. Dr. Bekir DİREKCİ',KUR:'Doç. Dr. Berker KURT',GUL:'Doç. Dr. Mevlüt GÜLMEZ',COP:'Doç. Dr. Emel ÇOPUR',BIL:'Doç. Dr. Bilal ŞİMŞEK',KOP:'Doç. Dr. Betül KOPARAN',PIN:'Dr. Öğr. Üyesi Pınar ŞİMŞEK',ADI:'Dr. Öğr. Üyesi Adile YILMAZ',ASM:'Dr. Burak ASMA',AVC:'Dr. İmran Nazike AVCI'};
+// [kod, ad, hoca, durum (g: güzde açıldı, p: geçen bahar açıldı, z: zorunlu, zg: zorunlu güz), yarıyıl, AKTS]
+const C={
+TYL:[['TÖP 5007','Türkçe Ses ve Şekil Bilgisi Çözümlemeleri','TEP','g'],['TÖP 5010','Türkçe Cümle Bilgisi ve Çözümlemeleri','TEP','p'],
+['TÖP 5011','Çağdaş Türk Lehçeleri Öğretimi','GUL',''],['TÖP 5052','Çağdaş Türk Lehçelerinde Metin İncelemeleri','GUL','p'],
+['TÖP 5015','Toplum Dilbilimi','CAN','g'],['TÖP 5016','Anlam Bilimi','CAN','p'],
+['TÖP 5026','Türkçe Öğretimi: Okuma ve Yazma','GUV','p'],['TÖP 5031','Türkçe Öğretimi: Dinleme ve Konuşma','GUV','g'],
+['TÖP 5043','Edebi Sanatlar','COP','g'],['TÖP 5054','Edebi Sanatlar ve Yorum Tekniği','COP','p'],
+['TÖP 5047','Türk Soylulara Türkçe Öğretimi','PIN','g'],['TÖP 5058','Yabancılara Türkçe Öğretiminde Ana Dil ve Dil Ailesi Etkisi','PIN','p'],
+['TÖP 5061','Masal Anlatıcılığının Kuramsal ve Uygulama Boyutu','ADI','g'],['TÖP 5062','Türkü İncelemeleri Eğitimi','ADI','p'],
+['TÖP 5065','Türkçenin Tarihi Gelişimi ve Öğretimi','DIR','g'],['TÖP 5071','Dil Bilgisi ve Öğretimi','DIR','p'],
+['TÖP 5066','Türkçe Öğretiminde Retorik Araçların Kullanımı','KUR','g'],['TÖP 5072','Yabancı Dil Olarak Türkçe Öğretiminde Dil Bilgisi Öğretimi Uygulamalarına Eleştirel Bakış','KUR','p'],
+['TÖP 5069','Edebiyat Teorileri ve Eleştiri','ARS','g'],['TÖP 5073','Disiplinler Arası Edebiyat Araştırmaları','ARS','p'],
+['TÖP 5074','Türkçe Eğitiminde Akademik Yazma Çalışmaları','BIL','g'],['TÖP 5081','Türkçe Öğretiminde Okuryazarlık Becerileri','BIL',''],
+['TÖP 5075','Türkçe Eğitiminde Nitel Uygulamalar','AVC','g'],['TÖP 5076','Türkçe Eğitimi ve Aile Katılımı','AVC',''],
+['TÖP 5077','Türk Devletlerinde Ana Dili Eğitimi Politikaları','KOP','g'],['TÖP 5078','Konuşma Becerisinin Değerlendirilmesi ve Geliştirilmesi','KOP','p'],
+['TÖP 5079','Türkçe Öğretiminde Ölçme ve Değerlendirme','ASM','g'],['TÖP 5080','Dil Öğrenme Stratejileri ve Temel Dil Becerileri','ASM','p']],
+DR:[['TÖP 6000','Türkçe Biçim Bilimi ve Öğretimi','TEP','p',2],['TÖP 6001','Türkçe Ses Bilgisi ve Öğretimi','TEP','g'],['TÖP 6013','Türkçenin Sözcük Bilgisi ve Öğretimi','TEP','',2],['TÖP 6014','Türkçenin Cümle Bilgisi ve Öğretimi','TEP','p',4],
+['TÖP 6003','Türkçenin Yayılma Alanları ve Dil Politikaları','DIR','',2],['TÖP 6040','Dil ve İletişim','DIR','p',4],['TÖP 6059','Gramer Öğretimi','DIR','g'],['TÖP 6064','Türkçenin Söz Varlığı ve Öğretimi','DIR','p',2],
+['TÖP 6019','Toplum Dilbilim ve Türkçe Öğretimi','CAN','g'],['TÖP 6030','Karşılaştırmalı Dil Öğretimi Yaklaşımları','CAN','p',2],['TÖP 6020','Metindilbilim ve Türkçe Öğretimi','CAN','p',4],
+['TÖP 6011','Tarihi Süreçte Türkçe Öğretimi','GUV','g'],['TÖP 6015','Türkçe Eğitiminde Teknik, Yöntem ve Araçlar','GUV','',2],['TÖP 6010','Yeni Okuryazarlıklar ve Türkçe Öğretimi','GUV','p',2],['TÖP 6042','Türkçe Öğretiminde Üstbiliş Stratejileri','GUV','p',4],
+['TÖP 6024','Tarihi Türk Lehçeleri Öğretiminde Metin İncelemeleri','GUL','p',2],['TÖP 6027','Tarihi Türk Lehçeleri Öğretimi','GUL','',2],['TÖP 6035','Osmanlı Türkçesi Öğretimi','GUL','g'],['TÖP 6038','Osmanlı Türkçesi Öğretiminde Çağdaş Sorunlar','GUL','p',4],
+['TÖP 6029','Şiir Tahlili','COP','g'],['TÖP 6041','Klasik Osmanlı Şiir Tahlilleri','COP','',2],['TÖP 6032','Şiir Tahlili ve Yorumlama Teknikleri','COP','p',2],['TÖP 6048','Klasik Osmanlı Şiir Tahlilleri ve Yorumlama Teknikleri','COP','p',4],
+['TÖP 6031','Türkçe Eğitiminde Güncel Akademik Araştırmalara Beceri Temelli Bakış','KUR','g'],['TÖP 6034','Yabancı Dil Olarak Türkçe Öğretiminde Güncel Akademik Araştırmalara Beceri Temelli Bakış','KUR','p',2],['TÖP 6039','Türkçe Eğitiminde Güncel Akademik Çalışmalara Araştırma Yöntemleri Temelli Bakış','KUR','p',4],['TÖP 6046','Yabancı Dil Olarak Türkçe Öğretiminde Güncel Akademik Çalışmalara Araştırma Yöntemleri Temelli Bakış','KUR','',2],
+['TÖP 6033','Yabancılara Türkçe Öğretiminde Materyal Tasarımının Değerlendirilmesi','PIN','',2],['TÖP 6036','Türkçenin Yabancı Dil Olarak Öğretiminde Materyal Tasarımı İncelemesi','PIN','p',2],['TÖP 6037','Avrupa Dilleri Öğretimi Ortak Çerçeve Metni Etkisinde Yabancılara Türkçe Öğretimi','PIN','g'],['TÖP 6044','Avrupa Dilleri Öğretimi Ortak Çerçeve Metni Yönlendirmesinde Türkçenin Yabancı Dil Olarak Öğretimi','PIN','p',4],
+['TÖP 6055','Türk Halk Edebiyatı Metinlerinin Kuramsal Temelleri: Türk Halk Edebiyatı Nazım Türleri','ADI','g'],['TÖP 6056','Türk Halk Edebiyatı Metinlerinin Kuramsal Temelleri: Türk Halk Edebiyatında Nesir Türleri','ADI','p',2],['TÖP 6057','Türk Halk Bilimi','ADI','',2],['TÖP 6058','Dede Korkut İncelemeleri','ADI','p',4],
+['TÖP 6061','Yeni Türk Edebiyatı Araştırmaları','ARS','g'],['TÖP 6062','Yeni Türk Edebiyatının Kültürel Temelleri','ARS','',2],['TÖP 6065','Türk Edebiyatında Batı Etkisi','ARS','p',2],['TÖP 6068','Türk Romanı','ARS','p',4],
+['TÖP 6069','Okuma Eğitiminde Güncel Araştırmalar','BIL','',2],['TÖP 6070','Karşılaştırmalı Ana Dili Öğretim Programları','BIL','',2],['TÖP 6071','Türkçe Öğretiminde Artırılmış Gerçeklik ve Sanal Gerçeklik Uygulamaları','BIL','g'],['TÖP 6072','Dil Öğretiminde Meta-Analiz Çalışmaları','BIL','',2],
+['TÖP 6009','Türkçe Eğitiminde Anlam Bilimi','KOP','g']],
+YTR:[['YTR 5001','Dil Öğretim Yöntemleri','TEP','zg'],['YTR 5003','Türkçe Dil Bilgisi','GUL','zg'],['YTR 5005','Dil Eğitiminde Metin Kullanımı','KUR','g'],['YTR 5007','Göç ve Uyum Sorunları','CAN','g'],
+['YTR 5002','Dil Becerilerinin Öğrenimi','CAN','z',2,4],['YTR 5009','Dil Edinimi','CAN','',2,3],['YTR 5006','Dil ve Kültür','DIR','p',2,4],['YTR 5008','Karakter ve Değer Eğitimi','GUV','p',2,4]],
+YTO:[['YTO 5005','Yabancı dil olarak Türkçe öğretiminde söz varlığı','TEP','g'],['YTO 5007','Dil ve kültür','DIR','g'],['YTO 5009','Uygulamalı dilbilim','CAN','g'],['YTO 5011','Yabancı dil olarak Türkçe öğretim tarihi','GUL','g'],['YTO 5013','Yabancı dil olarak Türkçe öğretiminde ulusal ve uluslararası başvuru kaynakları','KUR','g'],['YTO 5017','Yabancı dil olarak Türkçe öğretiminde anlama becerilerinin geliştirilmesi','GUV','g'],['YTO 5019','Yabancı dil olarak Türkçe öğretiminde anlatma becerilerinin geliştirilmesi','AVC','g'],['YTO 5023','Yabancı dil olarak Türkçe öğretiminde eğitsel oyunlar','PIN','g'],['YTO 5032','Yabancı dil olarak Türkçe öğretiminde akademik yazma becerileri','BIL','g'],['YTO 5029','Yabancı dil olarak Türkçe öğretiminde standartlaşma uygulamaları','ASM','g'],['YTO 5030','Yabancı Dil Olarak Türkçe öğretiminin güncel durumu ve sorunları','KOP','g'],
+['YTO 5004','Yabancı dil olarak Türkçe öğretiminde cümle bilgisi','TEP','',2],['YTO 5006','Yabancı dil olarak Türkçe öğretiminde kalıp sözler','TEP','',2],['YTO 5008','Yabancı dil olarak Türkçe öğretiminde metin bilgisi','CAN','',2],['YTO 5026','Dil edinimi, öğrenimi ve öğretimi kuramları','CAN','',2],['YTO 5018','Türkçenin edebi varlığı ile yabancılara öğretimi','ARS','',2],['YTO 5012','Yabancı dil olarak Türkçe öğretiminde seviyelere göre içerik hazırlama','GUV','',2],['YTO 5010','Yabancı dil olarak Türkçe öğretiminde kaynakça incelemeleri','KUR','',2],['YTO 5014','Yabancı dil olarak Türkçe öğretiminde kültür aktarımı','GUL','',2],['YTO 5020','Yabancı dil olarak Türkçe öğretiminde ölçme ve değerlendirme','ASM','',2],['YTO 5024','Dil öğretiminde öğrenen kimliği','PIN','',2],['YTO 5028','Etkili iletişim ve diksiyon','AVC','',2]]};
+// Müfredatta olup sahibi şu an görevde olmayan bahar dersleri: [kod, ad, yarıyıl]
+const X={TYL:[['TÖP 5060','Teknoloji Tabanlı Türkçe Eğitimi Uygulamaları'],['TÖP 5067','Türkçe Öğretiminde Metin Madenciliği ve Akademik Yazma'],['TÖP 5068','Türkçe Öğretiminde Temel Dil Becerilerinin Öğretimi ve Uygulamaları']],
+DR:[['TÖP 6006','Yabancılara Türkçe Öğretimi',2],['TÖP 6060','Yabancılara Türkçe Öğretimi: Temel Seviyeye Yönelik Modüler İçerik Tasarımı ve Sınıf İçi Uygulamalar',2],['TÖP 6066','Yurt Dışında Yumuşak Güç Enstrümanı Olarak Eğitim ve Kültür Diplomasisi: Türkçe Öğretimi ve Kurumlar',4],['TÖP 6051','Türkçe Öğretiminde Popüler Kültür Metinleri',2],['TÖP 6052','Türkçe Eğitiminde Dijital Okuryazarlık',2],['TÖP 6053','Kuram ve Uygulamada Yüz Yüze, Hibrit, Uzaktan Türkçe Eğitimi',2],['TÖP 6067','Türkçe Öğretiminde Araştırma Süreci Tasarlama',4]],
+YTR:[],YTO:[['YTO 5016','Yabancı dil olarak Türkçe öğretiminde yaratıcı etkinlikler tasarlama',2],['YTO 5022','Yabancı dil olarak Türkçe öğretiminde evrensel tasarım ilkeleri ve kapsayıcı öğretim teknolojileri',2]]};
+const AK={TYL:5,DR:7,YTR:4,YTO:7};
+// Ortak/zorunlu satırlar: [yarıyıl, kod, ad, Z/S, T/U, K, AKTS, öğretim elemanı]
+const D='Danışman Öğretim Üyesi',E='Eğitim Bilimleri Enstitüsü';
+const yl=(st,ss)=>[[2,'EBE 5002','Yüksek Lisans Danışmanlık','Z','0/1',0,1,D],[2,'EBE 5006','Yüksek Lisans Uzmanlık Alan Dersi','Z','4/0',0,8,D],[2,'EBE 5013','Eğitim İstatistiği','Z','3/0',3,st,E],ss,[4,'EBE 5004','Yüksek Lisans Danışmanlık','Z','0/1',0,1,D],[4,'EBE 5008','Yüksek Lisans Uzmanlık Alan Dersi','Z','8/0',0,8,D],[4,'EBE 5010','Yüksek Lisans Tezi','Z','0/0',0,21,D]];
+const FIX={TYL:yl(6,[2,'EBE 5088','Yüksek Lisans Seminer','S','0/2',0,5,D]),YTR:yl(6,[2,'EBE 5088','Yüksek Lisans Seminer','S','0/2',1,5,D]),
+YTO:[[2,'EBE 5002','Yüksek Lisans Danışmanlık','Z','0/1',0,1,D],[2,'EBE 5013','Eğitim İstatistiği','Z','3/0',3,8,E],[2,'EBE 5088','Yüksek Lisans Seminer','Z','3/0',3,7,D]],
+DR:[[2,'EBE 6002','Doktora Danışmanlık','Z','0/1',0,1,D],[2,'EBE 6010','Doktora Uzmanlık Alan Dersi','Z','8/0',0,8,D],[2,'EBE 6022','İleri Eğitim İstatistiği','Z','3/0',3,7,E],[4,'EBE 6004','Doktora Danışmanlık','Z','0/1',0,1,D],[4,'EBE 6012','Doktora Uzmanlık Alan Dersi','Z','8/0',0,8,D],[4,'EBE 6098','Doktora Seminer II','Z','0/2',0,7,D],[6,'EBE 6006','Doktora Danışmanlık','Z','0/1',0,1,D],[6,'EBE 6014','Doktora Uzmanlık Alan Dersi','Z','8/0',0,8,D],[6,'EBE 6018','Doktora Tezi II','Z','0/0',0,21,D],[8,'EBE 6008','Doktora Danışmanlık','Z','0/1',0,1,D],[8,'EBE 6016','Doktora Uzmanlık Alan Dersi','Z','8/0',0,8,D],[8,'EBE 6020','Doktora Tezi IV','Z','0/0',0,21,D]]};
+const SEMS={TYL:[2,4],YTR:[2,4],YTO:[2],DR:[2,4,6,8]};
+
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const LOCAL=!API_URL;
+let S={d:{}},cur=null,draft={},admin_ok=false,pin='';
+const mine=(p,h)=>C[p].filter(c=>c[2]==h);
+const sel=(p,h)=>mine(p,h).filter(c=>c[3]!='zg');
+const zor=(p,h)=>sel(p,h).find(c=>c[3]=='z');
+function pool(p,h){return C[p].filter(c=>c[2]!=h&&!['g','zg','z'].includes(c[3])).map(c=>[c[0],c[1],c[4]||2,H[c[2]]]).concat(X[p].map(x=>[x[0],x[1],x[2]||2,'']))}
+function ek(v){const a=String(v||'').split('|');return {code:a[1]||'',name:a[2]||''}}
+function okv(v){if(!v)return false;if(v.startsWith('EK')){const e=ek(v);return !!e.name.trim()}return true}
+function need(h){return Object.keys(P).filter(p=>sel(p,h).length&&!zor(p,h))}
+function done(h){const d=S.d[h]||{};return need(h).every(p=>okv(d[p]))&&Object.keys(d).every(p=>!String(d[p]).startsWith('EK')||okv(d[p]))}
+
+
+function names(){
+  $('names').innerHTML=Object.keys(H).map(h=>{const n=need(h).length,ok=done(h),c=Object.keys(S.d[h]||{}).length;
+    return `<button class="nm" data-h="${h}" aria-pressed="${h==cur}"><span>${esc(H[h])}</span><small class="${ok?'ok':''}">${ok?'Tamamlandı':n?(c?'Eksik':'Bekliyor'):'Seçim yok'}</small></button>`}).join('');
+}
+function tag(c){return c[3]=='zg'?'<span class="tag g">Güz yarıyılı zorunlu dersi</span>':c[3]=='z'?'<span class="tag z">Zorunlu ders, açılacak</span>':''}
+function panel(){
+  if(!cur)return;
+  const h=cur;
+  const cards=Object.keys(P).map(p=>{
+    const all=mine(p,h),z=zor(p,h),v=draft[p];
+    let body='';
+    if(!all.length)body='<div class="empty">Bu programın müfredatında size ait ders bulunmuyor.</div>';
+    body+=all.map(c=>{const dis=c[3]=='zg'||(z&&c!==z)||c[3]=='z';const chk=(c[3]=='z')||v==c[0];
+        return `<label class="opt${dis?' dis':''}"><input type="radio" name="${p}" value="${esc(c[0])}"${chk?' checked':''}${dis?' disabled':''}><span><span class="c">${esc(c[0])}</span> <span class="t">${esc(c[1])}</span>${tag(c)}${z&&c!==z&&c[3]!='zg'?'<span class="tag g">Zorunlu dersiniz nedeniyle bu programdaki hakkınız kullanıldı</span>':''}</span></label>`}).join('');
+    if(!z){
+      const isE=String(v||'').startsWith('EK'),e=ek(v);
+      body+=`<label class="opt"><input type="radio" name="${p}" value="EK"${isE?' checked':''}><span>Listede olmayan bir dersi açacağım</span></label>
+      <div class="ek" data-p="${p}"${isE?'':' hidden'}><div class="man"><input data-k="code" placeholder="Ders kodu" value="${esc(e.code)}"><input data-k="name" placeholder="Ders adı" value="${esc(e.name)}"></div></div>`;
+      body+=`<label class="opt none"><input type="radio" name="${p}" value="YOK"${v=='YOK'?' checked':''}><span>Bu programda ders açmayacağım</span></label>`;
+    }
+    return `<div class="card"><h3>${esc(P[p])}</h3><div class="meta">${all.length} ders listelendi</div>${body}</div>`}).join('');
+  $('panel').innerHTML=`<div class="who"><h2>${esc(H[h])}</h2><span class="msg">${need(h).length} programda karar vermeniz gerekiyor</span></div><div class="cards">${cards}</div>
+  <div class="bar"><button class="btn pri" id="save">Kaydet</button><button class="btn" id="clr">Seçimleri temizle</button><span class="msg" id="msg"></span></div>`;
+  const ekv=p=>{const b=$('panel').querySelector(`.ek[data-p="${p}"]`);return 'EK|'+b.querySelector('[data-k=code]').value.replace(/\|/g,' ')+'|'+b.querySelector('[data-k=name]').value.replace(/\|/g,' ')};
+  $('panel').querySelectorAll('input[type=radio]').forEach(i=>i.addEventListener('change',()=>{const b=$('panel').querySelector(`.ek[data-p="${i.name}"]`);
+    if(b){b.hidden=i.value!='EK';if(i.value=='EK')b.querySelector('[data-k=name]').focus()}draft[i.name]=i.value=='EK'?ekv(i.name):i.value;chk()}));
+  $('panel').querySelectorAll('.ek input').forEach(el=>el.addEventListener('input',()=>{const p=el.closest('.ek').dataset.p;draft[p]=ekv(p);chk()}));
+  $('save').addEventListener('click',save);
+  $('clr').addEventListener('click',()=>{draft={};panel()});
+  chk();
+}
+
+function chk(){const miss=Object.keys(P).filter(p=>need(cur).includes(p)?!okv(draft[p]):String(draft[p]||'').startsWith('EK')&&!okv(draft[p]));const m=$('msg');if(!m)return;
+  m.className='msg'+(miss.length?' err':'');m.textContent=miss.length?`Karar verilmemiş: ${miss.map(p=>P[p]).join(', ')}`:'Tüm programlar için karar verildi.'}
+function pick(h){cur=h;draft={...(S.d[h]||{})};names();panel();$('panel').scrollIntoView({behavior:'smooth',block:'start'})}
+
+// ---- Sunucu (Google Apps Script) ----
+async function api(params,body){
+  if(LOCAL)throw new Error('local');
+  if(body){const r=await fetch(API_URL,{method:'POST',body:JSON.stringify(body)});return r.json()}
+  const r=await fetch(API_URL+'?'+new URLSearchParams(params));return r.json()
+}
+function localLoad(){try{S=JSON.parse(localStorage.getItem('bahar27_gh')||'{"d":{}}')}catch(e){S={d:{}}}S.d=S.d||{}}
+function localSave(){try{localStorage.setItem('bahar27_gh',JSON.stringify(S))}catch(e){}}
+async function load(quiet){
+  if(LOCAL){localLoad();return true}
+  try{const r=await api({action:'list'});if(r&&r.ok){S.d=r.d||{};return true}}catch(e){}
+  if(!quiet)$('net').textContent='Kayıtlar sunucudan okunamadı. İnternet bağlantınızı kontrol edip sayfayı yenileyiniz.';
+  return false
+}
+function texts(d){const o={};for(const p of Object.keys(P))o[p]=label(p,d[p]);return o}
+function label(p,v){if(!v)return '';if(v=='YOK')return 'Açmayacak';if(v.startsWith('EK')){const e=ek(v);return (e.code?e.code+' ':'')+e.name+' (ek)'}const c=C[p].find(c=>c[0]==v);return v+(c?' '+c[1]:'')}
+async function save(){
+  const m=$('msg'),b=$('save');
+  const d={};for(const p of Object.keys(P))if(draft[p])d[p]=draft[p];
+  b.disabled=true;m.className='msg';m.textContent='Kaydediliyor…';
+  try{
+    if(LOCAL){S.d[cur]=d;localSave()}
+    else{const r=await api(null,{action:'save',key:cur,name:H[cur],d,text:texts(d)});if(!r||!r.ok)throw new Error(r&&r.err||'');S.d[cur]=d}
+    m.textContent=LOCAL?'Bu tarayıcıda kaydedildi (deneme kipi).':'Kaydedildi. Teşekkür ederiz.';
+  }catch(e){m.className='msg err';m.textContent='Kaydedilemedi. Lütfen tekrar deneyiniz.'}
+  b.disabled=false;names();
+}
+
+// ---- Yönetici paneli ----
+function decided(p){const out=[];for(const h of Object.keys(H)){const z=zor(p,h);if(z){out.push(z);continue}
+  const v=(S.d[h]||{})[p];if(v&&v!='YOK'){if(v.startsWith('EK')){if(okv(v)){const e=ek(v),x=pool(p,h).find(x=>x[0]==e.code);out.push([e.code,e.name,h,'e',x?x[2]:2])}continue}
+  const c=C[p].find(c=>c[0]==v);if(c)out.push(c)}}return out}
+function adminView(){
+  const hs=Object.keys(H),ok=hs.filter(done).length;
+  const opened=Object.keys(P).reduce((a,p)=>a+decided(p).length,0);const dup=[];
+  Object.keys(P).forEach(p=>{const seen={};decided(p).forEach(c=>{if(c[0]&&seen[c[0]])dup.push(P[p]+': '+c[0]);seen[c[0]]=1})});
+  $('stats').innerHTML=`<div><b>${ok}/${hs.length}</b><span>öğretim üyesi tamamladı</span></div><div><b>${hs.length-ok}</b><span>karar bekleyen</span></div><div><b>${opened}</b><span>açılacak ders</span></div>`+(dup.length?`<p class="msg err" style="flex-basis:100%;margin:0">Aynı dersi birden fazla öğretim üyesi seçti: ${esc(dup.join(', '))}</p>`:'');
+  $('mat').innerHTML=`<thead><tr><th>Öğretim üyesi</th>${Object.keys(P).map(p=>`<th>${esc(P[p])}</th>`).join('')}<th></th></tr></thead><tbody>`+
+   hs.map(h=>`<tr><td class="ok">${esc(H[h])}</td>${Object.keys(P).map(p=>{const z=zor(p,h);if(z)return `<td class="ok">${esc(z[0])} (zorunlu)</td>`;
+     const v=(S.d[h]||{})[p];if(v&&v.startsWith('EK'))return okv(v)?`<td class="ok">${esc(label(p,v))}</td>`:'<td class="w">Ek ders eksik</td>';
+     if(!sel(p,h).length)return '<td class="na">Ders yok</td>';if(!v)return '<td class="w">Bekliyor</td>';if(v=='YOK')return '<td>Açmayacak</td>';return `<td class="ok">${esc(label(p,v))}</td>`}).join('')}
+     <td>${S.d[h]?`<button class="lnk" data-del="${h}">Sıfırla</button>`:''}</td></tr>`).join('')+'</tbody>';
+  const left=hs.length-ok;
+  $('dWarn').textContent=left?`${left} öğretim üyesi henüz kararını tamamlamadı. Çizelge şu anki kararlarla oluşturulur.`:'Bütün kararlar tamamlandı. Çizelge hazır.';
+  $('dWarn').className='msg'+(left?' err':'');
+}
+async function auth(e){
+  e.preventDefault();const v=$('pin').value;$('aMsg').textContent='Kontrol ediliyor…';
+  let ok=LOCAL;
+  if(!LOCAL){try{const r=await api({action:'auth',pin:v});ok=!!(r&&r.ok)}catch(x){ok=false}}
+  if(!ok){$('aMsg').textContent='Şifre doğrulanamadı.';return}
+  admin_ok=true;pin=v;$('login').hidden=true;$('adm').hidden=false;await load();adminView();
+}
+async function del(h){
+  if(!confirmBox(h))return;
+}
+function confirmBox(h){
+  const box=$('conf');box.hidden=false;$('confT').textContent=`${H[h]} için kaydedilmiş seçimler silinecek. Emin misiniz?`;
+  $('confY').onclick=async()=>{box.hidden=true;
+    try{if(LOCAL){delete S.d[h];localSave()}else{const r=await api(null,{action:'delete',key:h,pin});if(!r||!r.ok)throw 0;delete S.d[h]}}catch(x){$('dMsg').textContent='Silinemedi.'}
+    adminView();names()};
+  $('confN').onclick=()=>{box.hidden=true};
+  return false;
+}
+function saveBlob(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+function csv(){const r=[['Öğretim üyesi',...Object.values(P)]];
+  for(const h of Object.keys(H))r.push([H[h],...Object.keys(P).map(p=>{const z=zor(p,h);if(z)return z[0]+' (zorunlu)';const v=(S.d[h]||{})[p];if(v)return label(p,v);if(!sel(p,h).length)return 'Ders yok';return 'Bekliyor'})]);
+  return '﻿'+r.map(x=>x.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n')}
+
+// ---- Word çizelgesi (sablon.docx doldurulur) ----
+const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+const ORDER=[['TYL',2],['TYL',4],['DR',2],['DR',4],['DR',6],['DR',8],['YTR',2],['YTR',4],['YTO',2]];
+function rowsFor(p,s){
+  const rows=FIX[p].filter(r=>r[0]==s).map(r=>({sube:'',code:r[1],name:r[2],sem:s,zs:r[3],tu:r[4],k:r[5],akts:r[6],who:r[7],unit:''}));
+  decided(p).filter(c=>(c[4]||2)==s).sort((a,b)=>a[0].localeCompare(b[0],'tr')).forEach(c=>rows.push({sube:'1',code:c[0],name:c[1],sem:s,zs:c[3]=='z'?'Z':'S',tu:'3/0',k:3,akts:c[5]||AK[p],who:H[c[2]],unit:'Eğitim Fakültesi'}));
+  return rows}
+function setCell(tc,text,donor){
+  const ps=[...tc.getElementsByTagNameNS(W,'p')];ps.slice(1).forEach(p=>p.parentNode.removeChild(p));
+  const p=ps[0];let rs=[...p.getElementsByTagNameNS(W,'r')];
+  if(!rs.length){p.appendChild(donor.cloneNode(true));rs=[...p.getElementsByTagNameNS(W,'r')]}
+  rs.slice(1).forEach(r=>r.parentNode.removeChild(r));
+  const r=rs[0];[...r.childNodes].forEach(n=>{if(n.localName!='rPr')r.removeChild(n)});
+  const t=r.ownerDocument.createElementNS(W,'w:t');t.setAttribute('xml:space','preserve');t.textContent=String(text);r.appendChild(t);
+}
+async function makeDocx(){
+  const m=$('dMsg');m.textContent='Çizelge hazırlanıyor…';
+  try{
+    if(!window.JSZip)throw new Error('JSZip yüklenemedi');
+    const buf=await (await fetch('sablon.docx')).arrayBuffer();
+    const zip=await JSZip.loadAsync(buf);
+    const xml=await zip.file('word/document.xml').async('string');
+    const doc=new DOMParser().parseFromString(xml,'application/xml');
+    const body=doc.getElementsByTagNameNS(W,'body')[0];
+    const tbls=[...body.childNodes].filter(n=>n.localName=='tbl');
+    if(tbls.length!=ORDER.length)throw new Error('Şablondaki tablo sayısı beklenenden farklı');
+    tbls.forEach((tbl,i)=>{
+      const [p,s]=ORDER[i];
+      const trs=[...tbl.childNodes].filter(n=>n.localName=='tr');
+      const tpl=trs[trs.length-1].cloneNode(true);
+      trs.slice(1).forEach(tr=>tbl.removeChild(tr));
+      for(const r of rowsFor(p,s)){
+        const tr=tpl.cloneNode(true);const tcs=[...tr.childNodes].filter(n=>n.localName=='tc');
+        const donor=[...tcs[1].getElementsByTagNameNS(W,'r')][0].cloneNode(true);
+        const vals=tcs.length==11?[r.sube,r.code,r.name,'Örgün',r.sem,r.zs,r.tu,r.k,r.akts,r.who,r.unit]:[r.sube,r.code,r.name,'Örgün',r.zs,r.tu,r.k,r.akts,r.who,r.unit];
+        tcs.forEach((tc,j)=>setCell(tc,vals[j]??'',donor));
+        tbl.appendChild(tr);
+      }
+    });
+    zip.file('word/document.xml',new XMLSerializer().serializeToString(doc));
+    const out=await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+    saveBlob('TÜRKÇE EĞİTİMİ BİLİM DALI LİSANSÜSTÜ DERS GÖREVLENDİRMELERİ 2026-2027 BAHAR YARIYILI.docx',out);
+    m.textContent='Çizelge indirildi.';
+  }catch(e){m.textContent='Çizelge oluşturulamadı: '+e.message}
+}
+
+function tab(y){$('vSec').hidden=y;$('vYon').hidden=!y;$('tSec').setAttribute('aria-pressed',!y);$('tYon').setAttribute('aria-pressed',y);
+  if(y&&admin_ok){load(true).then(()=>{adminView();names()})}}
+$('tSec').addEventListener('click',()=>tab(false));
+$('tYon').addEventListener('click',()=>tab(true));
+$('names').addEventListener('click',e=>{const b=e.target.closest('.nm');if(b)pick(b.dataset.h)});
+$('login').addEventListener('submit',auth);
+$('mat').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b)confirmBox(b.dataset.del)});
+$('dDoc').addEventListener('click',makeDocx);
+$('dCsv').addEventListener('click',()=>saveBlob('Bahar_Ders_Kararlari.csv',new Blob([csv()],{type:'text/csv'})));
+$('dRef').addEventListener('click',async()=>{await load();adminView();names()});
+if(LOCAL)$('net').textContent='Deneme kipi: Apps Script adresi girilmediği için kayıtlar yalnızca bu tarayıcıda tutuluyor.';
+names();
+load().then(()=>{names();if(cur)pick(cur)});
+
+}
+</script>
+</body>
+</html>
