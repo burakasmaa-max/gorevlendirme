@@ -3,331 +3,471 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bahar Lisansüstü Ders Seçimi</title>
+<title>Lisansüstü Ders Seçimi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: resmî, sakin, toplantıda perdeye yansıtılabilir; büyük dokunma alanları
-   IDEA: bölüm görevlendirme çizelgesi; her program bir satır, her ders bir seçenek
-   PICTURE: seçili hocanın dört program kartı, ekranın ana gövdesi
-   COLOUR and TYPE: beyaz zemin, siyah mürekkep, sinyal kırmızısı uyarı, yeşil geçen bahar; Archivo
-   LAYOUT: üstte isim şeridi, altında dört kart; yönetim sekmesinde durum çizelgesi */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#eee);--mut:light-dark(#666,#a0a0a0);--line:light-dark(#d8d8d8,#333);--soft:light-dark(#f4f4f4,#1a1a1a);--red:#e4002b;--grn:light-dark(#0a7a32,#4cc276);--grnbg:light-dark(#e9f6ee,#10261a);--redbg:light-dark(#fdecef,#2a0d13)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE: resmî, sakin; IDEA: bölüm görevlendirme çizelgesi; PICTURE: hocanın program kartları
+   COLOUR and TYPE: beyaz, siyah, sinyal kırmızısı; Archivo; LAYOUT: isim şeridi, kartlar, yönetici sekmeleri */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#eee);--mut:light-dark(#666,#a0a0a0);--line:light-dark(#d8d8d8,#333);--soft:light-dark(#f4f4f4,#1a1a1a);--red:#e4002b;--grn:light-dark(#0a7a32,#4cc276);--redbg:light-dark(#fdecef,#2a0d13)}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
 header{border-top:8px solid var(--ink);padding:22px max(4vw,16px) 12px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
 h1{font-size:clamp(26px,3.6vw,40px);line-height:1.05;margin:0;font-stretch:112%;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(20px,2.4vw,26px);margin:0 0 10px;font-stretch:108%}
 .sub{color:var(--mut);margin:6px 0 0;font-size:15px}
-.tabs{display:flex;gap:6px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
 .tabs button,.btn{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:600}
 .tabs button[aria-pressed=true],.btn.pri{background:var(--ink);color:var(--bg)}
+.btn.dan{border-color:var(--red);color:var(--red)}
 .btn:disabled{opacity:.45;cursor:default}
-button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .band{padding:16px max(4vw,16px) 40px}
+.banner{border:2px solid var(--red);background:var(--redbg);color:var(--red);padding:12px 16px;font-weight:700;margin:0 0 16px}
 .names{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-bottom:22px}
 .nm{font:inherit;text-align:left;min-height:52px;padding:8px 12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}
 .nm[aria-pressed=true]{border:2px solid var(--ink);background:var(--bg);font-weight:700}
-.nm small{font-size:13px;color:var(--mut);white-space:nowrap}.nm small.ok{color:var(--grn);font-weight:700}
+.nm small{font-size:13px;color:var(--mut)}.nm small.ok{color:var(--grn);font-weight:700}
 .who{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px;border-bottom:3px solid var(--ink);padding-bottom:8px;margin-bottom:16px}
-.who h2{margin:0;font-size:clamp(22px,2.6vw,30px);font-stretch:108%}
+.who h2{margin:0}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:18px}
 .card{border:1px solid var(--line);border-top:4px solid var(--ink);padding:14px 16px 16px}
 .card h3{margin:0 0 2px;font-size:19px}.card .meta{font-size:13px;color:var(--mut);margin-bottom:10px}
 .opt{display:flex;gap:12px;align-items:flex-start;padding:10px 8px;border-top:1px solid var(--line);cursor:pointer}
 .opt input{width:20px;height:20px;margin-top:3px;accent-color:var(--ink);flex:none}
 .opt.dis{cursor:default;opacity:.62}
-.opt .c{font-weight:700;white-space:nowrap;font-size:15px}
-.opt .t{display:block}
+.opt .c{font-weight:700;white-space:nowrap;font-size:15px}.opt .t{display:block}
 .tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;margin:4px 6px 0 0}
-.tag.g{background:var(--redbg);color:var(--red)}.tag.p{background:var(--grnbg);color:var(--grn)}.tag.z{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.tag.g{background:var(--redbg);color:var(--red)}.tag.z{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
 .opt.none{font-style:italic}
-.ek{padding:4px 8px 12px 40px;display:grid;gap:8px}.ek select,.ek input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}.man{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:8px}
 .empty{color:var(--mut);font-size:15px;padding:8px 0;border-top:1px solid var(--line)}
+.ek{padding:4px 8px 12px 40px}
+.man{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:8px}
+input[type=text],input[type=password],input[type=number],select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
 .msg{font-size:15px;color:var(--mut)}.msg.err{color:var(--red)}
-.hint{font-size:15px;color:var(--mut);max-width:70ch}
+.hint{font-size:15px;color:var(--mut);max-width:75ch}
 table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{border-bottom:1px solid var(--line);padding:8px 8px;text-align:left;vertical-align:top}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
 th{border-bottom:2px solid var(--ink);font-size:13px}
 td.w{color:var(--red);font-weight:700}td.ok{font-weight:600}td.na{color:var(--mut)}
+td input,td select{min-height:38px;font-size:15px;padding:4px 8px}
 .scroll{overflow-x:auto}
-.stats{display:flex;flex-wrap:wrap;gap:28px;margin:4px 0 18px}
+.stats{display:flex;flex-wrap:wrap;gap:28px;margin:4px 0 14px}
 .stats b{display:block;font-size:clamp(34px,5vw,52px);line-height:1;font-stretch:112%}
 .stats span{font-size:14px;color:var(--mut)}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
-.lnk{font:inherit;font-size:14px;background:none;border:0;color:var(--red);text-decoration:underline;cursor:pointer;min-height:36px}
-.net{font-size:14px;color:var(--red);margin:0 0 12px}
+.lnk{font:inherit;font-size:14px;background:none;border:0;color:var(--red);text-decoration:underline;cursor:pointer;min-height:36px;padding:0 4px}
 form.login{display:flex;flex-wrap:wrap;gap:10px;align-items:center;max-width:520px}
-form.login input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);flex:1}
+form.login input{flex:1}
+.subt{margin:10px 0 18px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.subt button{font-size:14px;min-height:40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;align-items:end}
+.grid label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.box{border:1px solid var(--line);padding:14px 16px;margin:0 0 18px}
+.box h3{margin:0 0 10px;font-size:17px}
+.state{display:inline-block;padding:4px 10px;font-weight:700;font-size:14px}
+.state.on{background:light-dark(#e9f6ee,#10261a);color:var(--grn)}.state.off{background:var(--redbg);color:var(--red)}
 .conf{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:9}
-.conf>div{background:var(--bg);border-top:6px solid var(--red);padding:20px;max-width:440px;width:100%}
+.conf>div{background:var(--bg);border-top:6px solid var(--red);padding:20px;max-width:460px;width:100%}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 </style>
-<script id="mo">new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header>
   <div>
-    <h1>2026-2027 Bahar Lisansüstü Ders Seçimi</h1>
+    <h1 id="title">Lisansüstü Ders Seçimi</h1>
     <p class="sub">Türkçe Eğitimi Bilim Dalı. Her öğretim üyesi her programda en fazla bir ders açabilir.</p>
   </div>
   <div class="tabs"><button id="tSec" aria-pressed="true">Ders seçimi</button><button id="tYon" aria-pressed="false">Yönetici paneli</button></div>
 </header>
 <main class="band">
-  <p class="net" id="net"></p>
+  <p class="banner" id="net" hidden></p>
   <section id="vSec">
-    <div class="names" id="names"></div>
-    <div id="panel"><p class="hint">Adınızı seçiniz. Dört programdaki derslerinizi görüp her program için bir ders ya da "Bu programda ders açmayacağım" seçeneğini işaretleyiniz. Listede olmayan bir dersi açacaksanız "Listede olmayan bir dersi açacağım" seçeneğini kullanınız. Ardından Kaydet düğmesine basınız.</p></div>
+    <p class="banner" id="closed" hidden>Ders seçim süreci tamamlanmıştır. Seçimler yönetici tarafından kapatıldı.</p>
+    <div class="names" id="names"><p class="hint">Yükleniyor…</p></div>
+    <div id="panel"><p class="hint">Adınızı seçiniz. Her program için bir ders ya da "Bu programda ders açmayacağım" seçeneğini işaretleyiniz. Listede olmayan bir dersi açacaksanız "Listede olmayan bir dersi açacağım" seçeneğini kullanınız. Ardından Kaydet düğmesine basınız.</p></div>
   </section>
   <section id="vYon" hidden>
     <form class="login" id="login"><label for="pin" style="flex-basis:100%">Yönetici şifresi</label><input id="pin" type="password" autocomplete="current-password"><button class="btn pri">Giriş</button><span class="msg" id="aMsg"></span></form>
     <div id="adm" hidden>
-      <div class="stats" id="stats"></div>
-      <div class="bar" style="margin:0 0 16px">
-        <button class="btn pri" id="dDoc">Görevlendirme çizelgesini indir (.docx)</button>
-        <button class="btn" id="dCsv">Kararları indir (.csv)</button>
-        <button class="btn" id="dRef">Yenile</button>
-        <span class="msg" id="dMsg"></span>
+      <div class="tabs subt" id="subt">
+        <button data-s="durum" aria-pressed="true">Durum ve çizelge</button>
+        <button data-s="surec" aria-pressed="false">Süreç ayarları</button>
+        <button data-s="dersler" aria-pressed="false">Dersler</button>
+        <button data-s="hocalar" aria-pressed="false">Öğretim üyeleri</button>
+        <button data-s="programlar" aria-pressed="false">Programlar</button>
       </div>
-      <p class="msg" id="dWarn"></p>
-      <div class="scroll"><table class="stack" id="mat"></table></div>
+
+      <div data-v="durum">
+        <div class="bar" style="margin:0 0 12px"><span class="state" id="st1"></span><button class="btn" id="tgl1"></button></div>
+        <div class="stats" id="stats"></div>
+        <div class="bar" style="margin:0 0 12px">
+          <button class="btn pri" id="dDoc">Görevlendirme çizelgesini indir (.docx)</button>
+          <button class="btn" id="dCsv">Kararları indir (.csv)</button>
+          <button class="btn" id="dRef">Yenile</button>
+          <span class="msg" id="dMsg"></span>
+        </div>
+        <p class="msg" id="dWarn"></p>
+        <div class="scroll"><table class="stack" id="mat"></table></div>
+      </div>
+
+      <div data-v="surec" hidden>
+        <div class="box"><h3>Seçim durumu</h3>
+          <div class="bar" style="margin:0"><span class="state" id="st2"></span><button class="btn" id="tgl2"></button></div>
+          <p class="hint">Seçim kapatıldığında öğretim üyeleri sayfayı görebilir ama kayıt yapamaz. Gerektiğinde yeniden açabilirsiniz.</p>
+        </div>
+        <div class="box"><h3>Dönem bilgisi</h3>
+          <div class="grid">
+            <label>Eğitim öğretim yılı<input type="text" id="aYil" placeholder="2026-2027"></label>
+            <label>Dönem<select id="aDon"><option>Güz</option><option>Bahar</option></select></label>
+            <label>Kadro birimi<input type="text" id="aBir"></label>
+          </div>
+          <div class="bar"><button class="btn pri" id="aKay">Kaydet</button><span class="msg" id="aSMsg"></span></div>
+          <p class="hint">Dönem değişince ders listesi, yarıyıllar ve Word çizelgesinin başlıkları yeni döneme göre düzenlenir. Güzde tek yarıyıllar (1, 3, 5, 7), baharda çift yarıyıllar (2, 4, 6, 8) kullanılır.</p>
+        </div>
+        <div class="box"><h3>Yeni döneme geçiş</h3>
+          <p class="hint">Bu işlem kayıtlı kararları E-Tablo'da yeni bir arşiv sayfasına taşır ve karar listesini boşaltır. Önce çizelgeyi indirmeniz önerilir.</p>
+          <button class="btn dan" id="aArs">Kararları arşivle ve sıfırla</button> <span class="msg" id="aAMsg"></span>
+        </div>
+      </div>
+
+      <div data-v="dersler" hidden>
+        <div class="box"><h3>Excel ile toplu aktarım</h3>
+          <p class="hint">Excel dosyasının ilk sayfası şu başlıkları içermelidir: Program, Ders Kodu, Ders Adı, Öğretim Üyesi, Dönem (Güz, Bahar ya da Her ikisi), Yarıyıl, Tür (Seçmeli, Zorunlu ya da Sabit), Z/S, T/U, K, AKTS. Örnek biçim için mevcut listeyi indiriniz. Sabit satırlar danışmanlık, uzmanlık alan dersi, tez ve enstitü dersleri gibi çizelgede her zaman yer alan satırlardır.</p>
+          <div class="bar" style="margin:0">
+            <button class="btn" id="xOut">Mevcut listeyi Excel olarak indir</button>
+            <label class="btn" style="display:inline-flex;align-items:center">Excel dosyası seç<input type="file" id="xIn" accept=".xlsx,.xls,.csv" hidden></label>
+          </div>
+          <div id="xRes"></div>
+        </div>
+        <div class="box"><h3 id="fTitle">Ders ekle</h3>
+          <div class="grid" id="fForm">
+            <label>Program<select data-f="p"></select></label>
+            <label>Ders kodu<input type="text" data-f="kod"></label>
+            <label style="grid-column:span 2">Ders adı<input type="text" data-f="ad"></label>
+            <label>Öğretim üyesi<input type="text" data-f="hoca" list="hList"></label>
+            <label>Dönem<select data-f="donem"><option>Her ikisi</option><option>Güz</option><option>Bahar</option></select></label>
+            <label>Yarıyıl<input type="number" min="1" max="8" data-f="yy"></label>
+            <label>Tür<select data-f="tur"><option>Seçmeli</option><option>Zorunlu</option><option>Sabit</option></select></label>
+            <label>Z/S<select data-f="zs"><option>S</option><option>Z</option></select></label>
+            <label>T/U<input type="text" data-f="tu" value="3/0"></label>
+            <label>K<input type="number" min="0" data-f="k" value="3"></label>
+            <label>AKTS<input type="number" min="0" data-f="akts"></label>
+          </div>
+          <datalist id="hList"></datalist>
+          <div class="bar"><button class="btn pri" id="fAdd">Listeye ekle</button><button class="btn" id="fCan" hidden>Düzenlemeyi bırak</button><span class="msg" id="fMsg"></span></div>
+        </div>
+        <div class="bar" style="margin:0 0 10px">
+          <label style="min-width:240px"><select id="dFil"></select></label>
+          <button class="btn pri" id="dSave">Ders listesini sunucuya kaydet</button><span class="msg" id="dsMsg"></span>
+        </div>
+        <div class="scroll"><table class="stack" id="dTab"></table></div>
+      </div>
+
+      <div data-v="hocalar" hidden>
+        <p class="hint">Pasif öğretim üyeleri seçim sayfasında görünmez ve dersleri açılmaz. Derslerde adı geçen bir öğretim üyesi listeye kendiliğinden eklenir.</p>
+        <div class="bar" style="margin:0 0 12px"><input type="text" id="hNew" placeholder="Unvan Ad SOYAD" style="max-width:360px"><button class="btn" id="hAdd">Ekle</button></div>
+        <div class="scroll"><table id="hTab"></table></div>
+        <div class="bar"><button class="btn pri" id="hSave">Kaydet</button><span class="msg" id="hMsg"></span></div>
+      </div>
+
+      <div data-v="programlar" hidden>
+        <p class="hint">Son yarıyıl, çizelgede gösterilecek en yüksek yarıyıldır. Yeni açılan bir programda henüz üst yarıyıl öğrencisi yoksa bu değeri düşük tutunuz. Doktora türündeki programların tablosunda Dönem sütunu bulunur. Seçmeliler havuz sistemiyle açıldığı için programın bütün seçmelileri, ders aşamasındaki her yarıyılın altında ayrı bir tabloda listelenir. Ders aşaması son yarıyılı yüksek lisansta 2, doktorada 4'tür. "Seçmeliler ayrı tabloda" işaretli değilse seçmeliler yarıyılın kendi tablosunda listelenir.</p>
+        <div class="scroll"><table id="pTab"></table></div>
+        <div class="bar"><button class="btn" id="pAdd">Program ekle</button><button class="btn pri" id="pSave">Kaydet</button><span class="msg" id="pMsg"></span></div>
+      </div>
     </div>
   </section>
 </main>
-<div class="conf" id="conf" hidden><div><p id="confT"></p><div class="bar"><button class="btn pri" id="confY">Sil</button><button class="btn" id="confN">Vazgeç</button></div></div></div>
+<div class="conf" id="conf" hidden><div><p id="confT"></p><div class="bar"><button class="btn pri" id="confY">Onayla</button><button class="btn" id="confN">Vazgeç</button></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 {
 // Apps Script web uygulaması adresini tırnak içine yapıştırınız. Boş bırakılırsa sayfa deneme kipinde çalışır.
-const API_URL='https://script.google.com/macros/s/AKfycbwCm5wy1MeNCBycQIKnNGky3hxFR3EKqlokRUwsLnQZUHUpdVlU2WV03LnlA9yr7sDw/exec';
-const P={TYL:'Türkçe Eğitimi Tezli YL',DR:'Türkçe Eğitimi Doktora',YTR:'Yurt Dışındaki Türk Çocuklarına Türkçe Öğretimi Tezli YL',YTO:'Yabancı Dil Olarak Türkçe Öğretimi Tezli YL'};
-const FULL={TYL:'TÜRKÇE EĞİTİMİ TEZLİ YÜKSEK LİSANS',DR:'TÜRKÇE EĞİTİMİ DOKTORA',YTR:'YURT DIŞINDAKİ TÜRK ÇOCUKLARINA TÜRKÇE ÖĞRETİMİ TEZLİ YÜKSEK LİSANS',YTO:'YABANCI DİL OLARAK TÜRKÇE ÖĞRETİMİ TEZLİ YÜKSEK LİSANS'};
-const H={TEP:'Prof. Dr. Yusuf TEPELİ',CAN:'Prof. Dr. Mehmet CANBULAT',ARS:'Prof. Dr. Tülin ARSEVEN',GUV:'Doç. Dr. Ahmet Zeki GÜVEN',DIR:'Doç. Dr. Bekir DİREKCİ',KUR:'Doç. Dr. Berker KURT',GUL:'Doç. Dr. Mevlüt GÜLMEZ',COP:'Doç. Dr. Emel ÇOPUR',BIL:'Doç. Dr. Bilal ŞİMŞEK',KOP:'Doç. Dr. Betül KOPARAN',PIN:'Dr. Öğr. Üyesi Pınar ŞİMŞEK',ADI:'Dr. Öğr. Üyesi Adile YILMAZ',ASM:'Dr. Burak ASMA',AVC:'Dr. İmran Nazike AVCI'};
-// [kod, ad, hoca, durum (g: güzde açıldı, p: geçen bahar açıldı, z: zorunlu, zg: zorunlu güz), yarıyıl, AKTS]
-const C={
-TYL:[['TÖP 5007','Türkçe Ses ve Şekil Bilgisi Çözümlemeleri','TEP','g'],['TÖP 5010','Türkçe Cümle Bilgisi ve Çözümlemeleri','TEP','p'],
-['TÖP 5011','Çağdaş Türk Lehçeleri Öğretimi','GUL',''],['TÖP 5052','Çağdaş Türk Lehçelerinde Metin İncelemeleri','GUL','p'],
-['TÖP 5015','Toplum Dilbilimi','CAN','g'],['TÖP 5016','Anlam Bilimi','CAN','p'],
-['TÖP 5026','Türkçe Öğretimi: Okuma ve Yazma','GUV','p'],['TÖP 5031','Türkçe Öğretimi: Dinleme ve Konuşma','GUV','g'],
-['TÖP 5043','Edebi Sanatlar','COP','g'],['TÖP 5054','Edebi Sanatlar ve Yorum Tekniği','COP','p'],
-['TÖP 5047','Türk Soylulara Türkçe Öğretimi','PIN','g'],['TÖP 5058','Yabancılara Türkçe Öğretiminde Ana Dil ve Dil Ailesi Etkisi','PIN','p'],
-['TÖP 5061','Masal Anlatıcılığının Kuramsal ve Uygulama Boyutu','ADI','g'],['TÖP 5062','Türkü İncelemeleri Eğitimi','ADI','p'],
-['TÖP 5065','Türkçenin Tarihi Gelişimi ve Öğretimi','DIR','g'],['TÖP 5071','Dil Bilgisi ve Öğretimi','DIR','p'],
-['TÖP 5066','Türkçe Öğretiminde Retorik Araçların Kullanımı','KUR','g'],['TÖP 5072','Yabancı Dil Olarak Türkçe Öğretiminde Dil Bilgisi Öğretimi Uygulamalarına Eleştirel Bakış','KUR','p'],
-['TÖP 5069','Edebiyat Teorileri ve Eleştiri','ARS','g'],['TÖP 5073','Disiplinler Arası Edebiyat Araştırmaları','ARS','p'],
-['TÖP 5074','Türkçe Eğitiminde Akademik Yazma Çalışmaları','BIL','g'],['TÖP 5081','Türkçe Öğretiminde Okuryazarlık Becerileri','BIL',''],
-['TÖP 5075','Türkçe Eğitiminde Nitel Uygulamalar','AVC','g'],['TÖP 5076','Türkçe Eğitimi ve Aile Katılımı','AVC',''],
-['TÖP 5077','Türk Devletlerinde Ana Dili Eğitimi Politikaları','KOP','g'],['TÖP 5078','Konuşma Becerisinin Değerlendirilmesi ve Geliştirilmesi','KOP','p'],
-['TÖP 5079','Türkçe Öğretiminde Ölçme ve Değerlendirme','ASM','g'],['TÖP 5080','Dil Öğrenme Stratejileri ve Temel Dil Becerileri','ASM','p']],
-DR:[['TÖP 6000','Türkçe Biçim Bilimi ve Öğretimi','TEP','p',2],['TÖP 6001','Türkçe Ses Bilgisi ve Öğretimi','TEP','g'],['TÖP 6013','Türkçenin Sözcük Bilgisi ve Öğretimi','TEP','',2],['TÖP 6014','Türkçenin Cümle Bilgisi ve Öğretimi','TEP','p',4],
-['TÖP 6003','Türkçenin Yayılma Alanları ve Dil Politikaları','DIR','',2],['TÖP 6040','Dil ve İletişim','DIR','p',4],['TÖP 6059','Gramer Öğretimi','DIR','g'],['TÖP 6064','Türkçenin Söz Varlığı ve Öğretimi','DIR','p',2],
-['TÖP 6019','Toplum Dilbilim ve Türkçe Öğretimi','CAN','g'],['TÖP 6030','Karşılaştırmalı Dil Öğretimi Yaklaşımları','CAN','p',2],['TÖP 6020','Metindilbilim ve Türkçe Öğretimi','CAN','p',4],
-['TÖP 6011','Tarihi Süreçte Türkçe Öğretimi','GUV','g'],['TÖP 6015','Türkçe Eğitiminde Teknik, Yöntem ve Araçlar','GUV','',2],['TÖP 6010','Yeni Okuryazarlıklar ve Türkçe Öğretimi','GUV','p',2],['TÖP 6042','Türkçe Öğretiminde Üstbiliş Stratejileri','GUV','p',4],
-['TÖP 6024','Tarihi Türk Lehçeleri Öğretiminde Metin İncelemeleri','GUL','p',2],['TÖP 6027','Tarihi Türk Lehçeleri Öğretimi','GUL','',2],['TÖP 6035','Osmanlı Türkçesi Öğretimi','GUL','g'],['TÖP 6038','Osmanlı Türkçesi Öğretiminde Çağdaş Sorunlar','GUL','p',4],
-['TÖP 6029','Şiir Tahlili','COP','g'],['TÖP 6041','Klasik Osmanlı Şiir Tahlilleri','COP','',2],['TÖP 6032','Şiir Tahlili ve Yorumlama Teknikleri','COP','p',2],['TÖP 6048','Klasik Osmanlı Şiir Tahlilleri ve Yorumlama Teknikleri','COP','p',4],
-['TÖP 6031','Türkçe Eğitiminde Güncel Akademik Araştırmalara Beceri Temelli Bakış','KUR','g'],['TÖP 6034','Yabancı Dil Olarak Türkçe Öğretiminde Güncel Akademik Araştırmalara Beceri Temelli Bakış','KUR','p',2],['TÖP 6039','Türkçe Eğitiminde Güncel Akademik Çalışmalara Araştırma Yöntemleri Temelli Bakış','KUR','p',4],['TÖP 6046','Yabancı Dil Olarak Türkçe Öğretiminde Güncel Akademik Çalışmalara Araştırma Yöntemleri Temelli Bakış','KUR','',2],
-['TÖP 6033','Yabancılara Türkçe Öğretiminde Materyal Tasarımının Değerlendirilmesi','PIN','',2],['TÖP 6036','Türkçenin Yabancı Dil Olarak Öğretiminde Materyal Tasarımı İncelemesi','PIN','p',2],['TÖP 6037','Avrupa Dilleri Öğretimi Ortak Çerçeve Metni Etkisinde Yabancılara Türkçe Öğretimi','PIN','g'],['TÖP 6044','Avrupa Dilleri Öğretimi Ortak Çerçeve Metni Yönlendirmesinde Türkçenin Yabancı Dil Olarak Öğretimi','PIN','p',4],
-['TÖP 6055','Türk Halk Edebiyatı Metinlerinin Kuramsal Temelleri: Türk Halk Edebiyatı Nazım Türleri','ADI','g'],['TÖP 6056','Türk Halk Edebiyatı Metinlerinin Kuramsal Temelleri: Türk Halk Edebiyatında Nesir Türleri','ADI','p',2],['TÖP 6057','Türk Halk Bilimi','ADI','',2],['TÖP 6058','Dede Korkut İncelemeleri','ADI','p',4],
-['TÖP 6061','Yeni Türk Edebiyatı Araştırmaları','ARS','g'],['TÖP 6062','Yeni Türk Edebiyatının Kültürel Temelleri','ARS','',2],['TÖP 6065','Türk Edebiyatında Batı Etkisi','ARS','p',2],['TÖP 6068','Türk Romanı','ARS','p',4],
-['TÖP 6069','Okuma Eğitiminde Güncel Araştırmalar','BIL','',2],['TÖP 6070','Karşılaştırmalı Ana Dili Öğretim Programları','BIL','',2],['TÖP 6071','Türkçe Öğretiminde Artırılmış Gerçeklik ve Sanal Gerçeklik Uygulamaları','BIL','g'],['TÖP 6072','Dil Öğretiminde Meta-Analiz Çalışmaları','BIL','',2],
-['TÖP 6009','Türkçe Eğitiminde Anlam Bilimi','KOP','g']],
-YTR:[['YTR 5001','Dil Öğretim Yöntemleri','TEP','zg'],['YTR 5003','Türkçe Dil Bilgisi','GUL','zg'],['YTR 5005','Dil Eğitiminde Metin Kullanımı','KUR','g'],['YTR 5007','Göç ve Uyum Sorunları','CAN','g'],
-['YTR 5002','Dil Becerilerinin Öğrenimi','CAN','z',2,4],['YTR 5009','Dil Edinimi','CAN','',2,3],['YTR 5006','Dil ve Kültür','DIR','p',2,4],['YTR 5008','Karakter ve Değer Eğitimi','GUV','p',2,4]],
-YTO:[['YTO 5005','Yabancı dil olarak Türkçe öğretiminde söz varlığı','TEP','g'],['YTO 5007','Dil ve kültür','DIR','g'],['YTO 5009','Uygulamalı dilbilim','CAN','g'],['YTO 5011','Yabancı dil olarak Türkçe öğretim tarihi','GUL','g'],['YTO 5013','Yabancı dil olarak Türkçe öğretiminde ulusal ve uluslararası başvuru kaynakları','KUR','g'],['YTO 5017','Yabancı dil olarak Türkçe öğretiminde anlama becerilerinin geliştirilmesi','GUV','g'],['YTO 5019','Yabancı dil olarak Türkçe öğretiminde anlatma becerilerinin geliştirilmesi','AVC','g'],['YTO 5023','Yabancı dil olarak Türkçe öğretiminde eğitsel oyunlar','PIN','g'],['YTO 5032','Yabancı dil olarak Türkçe öğretiminde akademik yazma becerileri','BIL','g'],['YTO 5029','Yabancı dil olarak Türkçe öğretiminde standartlaşma uygulamaları','ASM','g'],['YTO 5030','Yabancı Dil Olarak Türkçe öğretiminin güncel durumu ve sorunları','KOP','g'],
-['YTO 5004','Yabancı dil olarak Türkçe öğretiminde cümle bilgisi','TEP','',2],['YTO 5006','Yabancı dil olarak Türkçe öğretiminde kalıp sözler','TEP','',2],['YTO 5008','Yabancı dil olarak Türkçe öğretiminde metin bilgisi','CAN','',2],['YTO 5026','Dil edinimi, öğrenimi ve öğretimi kuramları','CAN','',2],['YTO 5018','Türkçenin edebi varlığı ile yabancılara öğretimi','ARS','',2],['YTO 5012','Yabancı dil olarak Türkçe öğretiminde seviyelere göre içerik hazırlama','GUV','',2],['YTO 5010','Yabancı dil olarak Türkçe öğretiminde kaynakça incelemeleri','KUR','',2],['YTO 5014','Yabancı dil olarak Türkçe öğretiminde kültür aktarımı','GUL','',2],['YTO 5020','Yabancı dil olarak Türkçe öğretiminde ölçme ve değerlendirme','ASM','',2],['YTO 5024','Dil öğretiminde öğrenen kimliği','PIN','',2],['YTO 5028','Etkili iletişim ve diksiyon','AVC','',2]]};
-// Müfredatta olup sahibi şu an görevde olmayan bahar dersleri: [kod, ad, yarıyıl]
-const X={TYL:[['TÖP 5060','Teknoloji Tabanlı Türkçe Eğitimi Uygulamaları'],['TÖP 5067','Türkçe Öğretiminde Metin Madenciliği ve Akademik Yazma'],['TÖP 5068','Türkçe Öğretiminde Temel Dil Becerilerinin Öğretimi ve Uygulamaları']],
-DR:[['TÖP 6006','Yabancılara Türkçe Öğretimi',2],['TÖP 6060','Yabancılara Türkçe Öğretimi: Temel Seviyeye Yönelik Modüler İçerik Tasarımı ve Sınıf İçi Uygulamalar',2],['TÖP 6066','Yurt Dışında Yumuşak Güç Enstrümanı Olarak Eğitim ve Kültür Diplomasisi: Türkçe Öğretimi ve Kurumlar',4],['TÖP 6051','Türkçe Öğretiminde Popüler Kültür Metinleri',2],['TÖP 6052','Türkçe Eğitiminde Dijital Okuryazarlık',2],['TÖP 6053','Kuram ve Uygulamada Yüz Yüze, Hibrit, Uzaktan Türkçe Eğitimi',2],['TÖP 6067','Türkçe Öğretiminde Araştırma Süreci Tasarlama',4]],
-YTR:[],YTO:[['YTO 5016','Yabancı dil olarak Türkçe öğretiminde yaratıcı etkinlikler tasarlama',2],['YTO 5022','Yabancı dil olarak Türkçe öğretiminde evrensel tasarım ilkeleri ve kapsayıcı öğretim teknolojileri',2]]};
-const AK={TYL:5,DR:7,YTR:4,YTO:7};
-// Ortak/zorunlu satırlar: [yarıyıl, kod, ad, Z/S, T/U, K, AKTS, öğretim elemanı]
-const D='Danışman Öğretim Üyesi',E='Eğitim Bilimleri Enstitüsü';
-const yl=(st,ss)=>[[2,'EBE 5002','Yüksek Lisans Danışmanlık','Z','0/1',0,1,D],[2,'EBE 5006','Yüksek Lisans Uzmanlık Alan Dersi','Z','4/0',0,8,D],[2,'EBE 5013','Eğitim İstatistiği','Z','3/0',3,st,E],ss,[4,'EBE 5004','Yüksek Lisans Danışmanlık','Z','0/1',0,1,D],[4,'EBE 5008','Yüksek Lisans Uzmanlık Alan Dersi','Z','8/0',0,8,D],[4,'EBE 5010','Yüksek Lisans Tezi','Z','0/0',0,21,D]];
-const FIX={TYL:yl(6,[2,'EBE 5088','Yüksek Lisans Seminer','S','0/2',0,5,D]),YTR:yl(6,[2,'EBE 5088','Yüksek Lisans Seminer','S','0/2',1,5,D]),
-YTO:[[2,'EBE 5002','Yüksek Lisans Danışmanlık','Z','0/1',0,1,D],[2,'EBE 5013','Eğitim İstatistiği','Z','3/0',3,8,E],[2,'EBE 5088','Yüksek Lisans Seminer','Z','3/0',3,7,D]],
-DR:[[2,'EBE 6002','Doktora Danışmanlık','Z','0/1',0,1,D],[2,'EBE 6010','Doktora Uzmanlık Alan Dersi','Z','8/0',0,8,D],[2,'EBE 6022','İleri Eğitim İstatistiği','Z','3/0',3,7,E],[4,'EBE 6004','Doktora Danışmanlık','Z','0/1',0,1,D],[4,'EBE 6012','Doktora Uzmanlık Alan Dersi','Z','8/0',0,8,D],[4,'EBE 6098','Doktora Seminer II','Z','0/2',0,7,D],[6,'EBE 6006','Doktora Danışmanlık','Z','0/1',0,1,D],[6,'EBE 6014','Doktora Uzmanlık Alan Dersi','Z','8/0',0,8,D],[6,'EBE 6018','Doktora Tezi II','Z','0/0',0,21,D],[8,'EBE 6008','Doktora Danışmanlık','Z','0/1',0,1,D],[8,'EBE 6016','Doktora Uzmanlık Alan Dersi','Z','8/0',0,8,D],[8,'EBE 6020','Doktora Tezi IV','Z','0/0',0,21,D]]};
-const SEMS={TYL:[2,4],YTR:[2,4],YTO:[2],DR:[2,4,6,8]};
+const API_URL='https://script.google.com/macros/s/AKfycbyTQwVmFTTq5_-RFnBGrQK4yzcERqbZ0tnXSJQcLDeyEOm8KiQzRrdlUrY8keUU2EPp/exec';
 
-
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SEED={"ayar": {"yil": "2026-2027", "donem": "Bahar", "acik": true, "birim": "Eğitim Fakültesi", "programlar": [{"kod": "TYL", "ad": "Türkçe Eğitimi Tezli YL", "tam": "TÜRKÇE EĞİTİMİ TEZLİ YÜKSEK LİSANS", "tur": "YL", "son": 4, "ders": 2, "havuz": true}, {"kod": "DR", "ad": "Türkçe Eğitimi Doktora", "tam": "TÜRKÇE EĞİTİMİ DOKTORA", "tur": "DR", "son": 8, "ders": 4, "havuz": true}, {"kod": "YTR", "ad": "Yurt Dışındaki Türk Çocuklarına Türkçe Öğretimi Tezli YL", "tam": "YURT DIŞINDAKİ TÜRK ÇOCUKLARINA TÜRKÇE ÖĞRETİMİ TEZLİ YÜKSEK LİSANS", "tur": "YL", "son": 4, "ders": 2, "havuz": false}, {"kod": "YTO", "ad": "Yabancı Dil Olarak Türkçe Öğretimi Tezli YL", "tam": "YABANCI DİL OLARAK TÜRKÇE ÖĞRETİMİ TEZLİ YÜKSEK LİSANS", "tur": "YL", "son": 2, "ders": 2, "havuz": true}], "hocalar": [{"ad": "Prof. Dr. Yusuf TEPELİ", "aktif": true}, {"ad": "Prof. Dr. Mehmet CANBULAT", "aktif": true}, {"ad": "Prof. Dr. Tülin ARSEVEN", "aktif": true}, {"ad": "Doç. Dr. Ahmet Zeki GÜVEN", "aktif": true}, {"ad": "Doç. Dr. Bekir DİREKCİ", "aktif": true}, {"ad": "Doç. Dr. Berker KURT", "aktif": true}, {"ad": "Doç. Dr. Mevlüt GÜLMEZ", "aktif": true}, {"ad": "Doç. Dr. Emel ÇOPUR", "aktif": true}, {"ad": "Doç. Dr. Bilal ŞİMŞEK", "aktif": true}, {"ad": "Doç. Dr. Betül KOPARAN", "aktif": true}, {"ad": "Dr. Öğr. Üyesi Pınar ŞİMŞEK", "aktif": true}, {"ad": "Dr. Öğr. Üyesi Adile YILMAZ", "aktif": true}, {"ad": "Dr. Burak ASMA", "aktif": true}, {"ad": "Dr. İmran Nazike AVCI", "aktif": true}]}, "dersler": [["TYL", "TÖP 5007", "Türkçe Ses ve Şekil Bilgisi Çözümlemeleri", "Prof. Dr. Yusuf TEPELİ", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 5], ["TYL", "TÖP 5010", "Türkçe Cümle Bilgisi ve Çözümlemeleri", "Prof. Dr. Yusuf TEPELİ", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 5], ["TYL", "TÖP 5011", "Çağdaş Türk Lehçeleri Öğretimi", "Doç. Dr. Mevlüt GÜLMEZ", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 5], ["TYL", "TÖP 5052", "Çağdaş Türk Lehçelerinde Metin İncelemeleri", "Doç. Dr. Mevlüt GÜLMEZ", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 5], ["TYL", "TÖP 5015", "Toplum Dilbilimi", "Prof. Dr. Mehmet CANBULAT", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 5], ["TYL", "TÖP 5016", "Anlam Bilimi", "Prof. Dr. Mehmet CANBULAT", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 5], ["TYL", "TÖP 5026", "Türkçe Öğretimi: Okuma ve Yazma", "Doç. Dr. Ahmet Zeki GÜVEN", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 5], ["TYL", "TÖP 5031", "Türkçe Öğretimi: Dinleme ve Konuşma", "Doç. Dr. Ahmet Zeki GÜVEN", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 5], ["TYL", "TÖP 5043", "Edebi Sanatlar", "Doç. Dr. Emel ÇOPUR", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 5], ["TYL", "TÖP 5054", "Edebi Sanatlar ve Yorum Tekniği", "Doç. Dr. Emel ÇOPUR", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 5], ["TYL", "TÖP 5047", "Türk Soylulara Türkçe Öğretimi", "Dr. Öğr. Üyesi Pınar ŞİMŞEK", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 5], ["TYL", "TÖP 5058", "Yabancılara Türkçe Öğretiminde Ana Dil ve Dil Ailesi Etkisi", "Dr. Öğr. Üyesi Pınar ŞİMŞEK", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 5], ["TYL", "TÖP 5061", "Masal Anlatıcılığının Kuramsal ve Uygulama Boyutu", "Dr. Öğr. Üyesi Adile YILMAZ", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 5], ["TYL", "TÖP 5062", "Türkü İncelemeleri Eğitimi", "Dr. Öğr. Üyesi Adile YILMAZ", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 5], ["TYL", "TÖP 5065", "Türkçenin Tarihi Gelişimi ve Öğretimi", "Doç. Dr. Bekir DİREKCİ", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 5], ["TYL", "TÖP 5071", "Dil Bilgisi ve Öğretimi", "Doç. Dr. Bekir DİREKCİ", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 5], ["TYL", "TÖP 5066", "Türkçe Öğretiminde Retorik Araçların Kullanımı", "Doç. Dr. Berker KURT", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 5], ["TYL", "TÖP 5072", "Yabancı Dil Olarak Türkçe Öğretiminde Dil Bilgisi Öğretimi Uygulamalarına Eleştirel Bakış", "Doç. Dr. Berker KURT", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 5], ["TYL", "TÖP 5069", "Edebiyat Teorileri ve Eleştiri", "Prof. Dr. Tülin ARSEVEN", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 5], ["TYL", "TÖP 5073", "Disiplinler Arası Edebiyat Araştırmaları", "Prof. Dr. Tülin ARSEVEN", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 5], ["TYL", "TÖP 5074", "Türkçe Eğitiminde Akademik Yazma Çalışmaları", "Doç. Dr. Bilal ŞİMŞEK", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 5], ["TYL", "TÖP 5081", "Türkçe Öğretiminde Okuryazarlık Becerileri", "Doç. Dr. Bilal ŞİMŞEK", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 5], ["TYL", "TÖP 5075", "Türkçe Eğitiminde Nitel Uygulamalar", "Dr. İmran Nazike AVCI", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 5], ["TYL", "TÖP 5076", "Türkçe Eğitimi ve Aile Katılımı", "Dr. İmran Nazike AVCI", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 5], ["TYL", "TÖP 5077", "Türk Devletlerinde Ana Dili Eğitimi Politikaları", "Doç. Dr. Betül KOPARAN", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 5], ["TYL", "TÖP 5078", "Konuşma Becerisinin Değerlendirilmesi ve Geliştirilmesi", "Doç. Dr. Betül KOPARAN", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 5], ["TYL", "TÖP 5079", "Türkçe Öğretiminde Ölçme ve Değerlendirme", "Dr. Burak ASMA", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 5], ["TYL", "TÖP 5080", "Dil Öğrenme Stratejileri ve Temel Dil Becerileri", "Dr. Burak ASMA", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 5], ["DR", "TÖP 6000", "Türkçe Biçim Bilimi ve Öğretimi", "Prof. Dr. Yusuf TEPELİ", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6001", "Türkçe Ses Bilgisi ve Öğretimi", "Prof. Dr. Yusuf TEPELİ", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6013", "Türkçenin Sözcük Bilgisi ve Öğretimi", "Prof. Dr. Yusuf TEPELİ", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6014", "Türkçenin Cümle Bilgisi ve Öğretimi", "Prof. Dr. Yusuf TEPELİ", "Her ikisi", 4, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6003", "Türkçenin Yayılma Alanları ve Dil Politikaları", "Doç. Dr. Bekir DİREKCİ", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6040", "Dil ve İletişim", "Doç. Dr. Bekir DİREKCİ", "Her ikisi", 4, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6059", "Gramer Öğretimi", "Doç. Dr. Bekir DİREKCİ", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6064", "Türkçenin Söz Varlığı ve Öğretimi", "Doç. Dr. Bekir DİREKCİ", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6019", "Toplum Dilbilim ve Türkçe Öğretimi", "Prof. Dr. Mehmet CANBULAT", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6030", "Karşılaştırmalı Dil Öğretimi Yaklaşımları", "Prof. Dr. Mehmet CANBULAT", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6020", "Metindilbilim ve Türkçe Öğretimi", "Prof. Dr. Mehmet CANBULAT", "Her ikisi", 4, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6011", "Tarihi Süreçte Türkçe Öğretimi", "Doç. Dr. Ahmet Zeki GÜVEN", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6015", "Türkçe Eğitiminde Teknik, Yöntem ve Araçlar", "Doç. Dr. Ahmet Zeki GÜVEN", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6010", "Yeni Okuryazarlıklar ve Türkçe Öğretimi", "Doç. Dr. Ahmet Zeki GÜVEN", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6042", "Türkçe Öğretiminde Üstbiliş Stratejileri", "Doç. Dr. Ahmet Zeki GÜVEN", "Her ikisi", 4, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6024", "Tarihi Türk Lehçeleri Öğretiminde Metin İncelemeleri", "Doç. Dr. Mevlüt GÜLMEZ", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6027", "Tarihi Türk Lehçeleri Öğretimi", "Doç. Dr. Mevlüt GÜLMEZ", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6035", "Osmanlı Türkçesi Öğretimi", "Doç. Dr. Mevlüt GÜLMEZ", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6038", "Osmanlı Türkçesi Öğretiminde Çağdaş Sorunlar", "Doç. Dr. Mevlüt GÜLMEZ", "Her ikisi", 4, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6029", "Şiir Tahlili", "Doç. Dr. Emel ÇOPUR", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6041", "Klasik Osmanlı Şiir Tahlilleri", "Doç. Dr. Emel ÇOPUR", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6032", "Şiir Tahlili ve Yorumlama Teknikleri", "Doç. Dr. Emel ÇOPUR", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6048", "Klasik Osmanlı Şiir Tahlilleri ve Yorumlama Teknikleri", "Doç. Dr. Emel ÇOPUR", "Her ikisi", 4, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6031", "Türkçe Eğitiminde Güncel Akademik Araştırmalara Beceri Temelli Bakış", "Doç. Dr. Berker KURT", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6034", "Yabancı Dil Olarak Türkçe Öğretiminde Güncel Akademik Araştırmalara Beceri Temelli Bakış", "Doç. Dr. Berker KURT", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6039", "Türkçe Eğitiminde Güncel Akademik Çalışmalara Araştırma Yöntemleri Temelli Bakış", "Doç. Dr. Berker KURT", "Her ikisi", 4, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6046", "Yabancı Dil Olarak Türkçe Öğretiminde Güncel Akademik Çalışmalara Araştırma Yöntemleri Temelli Bakış", "Doç. Dr. Berker KURT", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6033", "Yabancılara Türkçe Öğretiminde Materyal Tasarımının Değerlendirilmesi", "Dr. Öğr. Üyesi Pınar ŞİMŞEK", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6036", "Türkçenin Yabancı Dil Olarak Öğretiminde Materyal Tasarımı İncelemesi", "Dr. Öğr. Üyesi Pınar ŞİMŞEK", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6037", "Avrupa Dilleri Öğretimi Ortak Çerçeve Metni Etkisinde Yabancılara Türkçe Öğretimi", "Dr. Öğr. Üyesi Pınar ŞİMŞEK", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6044", "Avrupa Dilleri Öğretimi Ortak Çerçeve Metni Yönlendirmesinde Türkçenin Yabancı Dil Olarak Öğretimi", "Dr. Öğr. Üyesi Pınar ŞİMŞEK", "Her ikisi", 4, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6055", "Türk Halk Edebiyatı Metinlerinin Kuramsal Temelleri: Türk Halk Edebiyatı Nazım Türleri", "Dr. Öğr. Üyesi Adile YILMAZ", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6056", "Türk Halk Edebiyatı Metinlerinin Kuramsal Temelleri: Türk Halk Edebiyatında Nesir Türleri", "Dr. Öğr. Üyesi Adile YILMAZ", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6057", "Türk Halk Bilimi", "Dr. Öğr. Üyesi Adile YILMAZ", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6058", "Dede Korkut İncelemeleri", "Dr. Öğr. Üyesi Adile YILMAZ", "Her ikisi", 4, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6061", "Yeni Türk Edebiyatı Araştırmaları", "Prof. Dr. Tülin ARSEVEN", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6062", "Yeni Türk Edebiyatının Kültürel Temelleri", "Prof. Dr. Tülin ARSEVEN", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6065", "Türk Edebiyatında Batı Etkisi", "Prof. Dr. Tülin ARSEVEN", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6068", "Türk Romanı", "Prof. Dr. Tülin ARSEVEN", "Her ikisi", 4, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6069", "Okuma Eğitiminde Güncel Araştırmalar", "Doç. Dr. Bilal ŞİMŞEK", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6070", "Karşılaştırmalı Ana Dili Öğretim Programları", "Doç. Dr. Bilal ŞİMŞEK", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6071", "Türkçe Öğretiminde Artırılmış Gerçeklik ve Sanal Gerçeklik Uygulamaları", "Doç. Dr. Bilal ŞİMŞEK", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6072", "Dil Öğretiminde Meta-Analiz Çalışmaları", "Doç. Dr. Bilal ŞİMŞEK", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 7], ["DR", "TÖP 6009", "Türkçe Eğitiminde Anlam Bilimi", "Doç. Dr. Betül KOPARAN", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 7], ["YTR", "YTR 5001", "Dil Öğretim Yöntemleri", "Prof. Dr. Yusuf TEPELİ", "Güz", 1, "Zorunlu", "Z", "3/0", 3, 4], ["YTR", "YTR 5003", "Türkçe Dil Bilgisi", "Doç. Dr. Mevlüt GÜLMEZ", "Güz", 1, "Zorunlu", "Z", "3/0", 3, 4], ["YTR", "YTR 5005", "Dil Eğitiminde Metin Kullanımı", "Doç. Dr. Berker KURT", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 3], ["YTR", "YTR 5007", "Göç ve Uyum Sorunları", "Prof. Dr. Mehmet CANBULAT", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 3], ["YTR", "YTR 5002", "Dil Becerilerinin Öğrenimi", "Prof. Dr. Mehmet CANBULAT", "Bahar", 2, "Zorunlu", "Z", "3/0", 3, 4], ["YTR", "YTR 5009", "Dil Edinimi", "Prof. Dr. Mehmet CANBULAT", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 3], ["YTR", "YTR 5006", "Dil ve Kültür", "Doç. Dr. Bekir DİREKCİ", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 4], ["YTR", "YTR 5008", "Karakter ve Değer Eğitimi", "Doç. Dr. Ahmet Zeki GÜVEN", "Her ikisi", 2, "Seçmeli", "S", "3/0", 3, 4], ["YTO", "YTO 5005", "Yabancı dil olarak Türkçe öğretiminde söz varlığı", "Prof. Dr. Yusuf TEPELİ", "Güz", 1, "Seçmeli", "S", "3/0", 3, 7], ["YTO", "YTO 5007", "Dil ve kültür", "Doç. Dr. Bekir DİREKCİ", "Güz", 1, "Seçmeli", "S", "3/0", 3, 7], ["YTO", "YTO 5009", "Uygulamalı dilbilim", "Prof. Dr. Mehmet CANBULAT", "Güz", 1, "Seçmeli", "S", "3/0", 3, 7], ["YTO", "YTO 5011", "Yabancı dil olarak Türkçe öğretim tarihi", "Doç. Dr. Mevlüt GÜLMEZ", "Güz", 1, "Seçmeli", "S", "3/0", 3, 7], ["YTO", "YTO 5013", "Yabancı dil olarak Türkçe öğretiminde ulusal ve uluslararası başvuru kaynakları", "Doç. Dr. Berker KURT", "Güz", 1, "Seçmeli", "S", "3/0", 3, 7], ["YTO", "YTO 5017", "Yabancı dil olarak Türkçe öğretiminde anlama becerilerinin geliştirilmesi", "Doç. Dr. Ahmet Zeki GÜVEN", "Güz", 1, "Seçmeli", "S", "3/0", 3, 7], ["YTO", "YTO 5019", "Yabancı dil olarak Türkçe öğretiminde anlatma becerilerinin geliştirilmesi", "Dr. İmran Nazike AVCI", "Güz", 1, "Seçmeli", "S", "3/0", 3, 7], ["YTO", "YTO 5023", "Yabancı dil olarak Türkçe öğretiminde eğitsel oyunlar", "Dr. Öğr. Üyesi Pınar ŞİMŞEK", "Güz", 1, "Seçmeli", "S", "3/0", 3, 7], ["YTO", "YTO 5032", "Yabancı dil olarak Türkçe öğretiminde akademik yazma becerileri", "Doç. Dr. Bilal ŞİMŞEK", "Bahar", 2, "Seçmeli", "S", "3/0", 3, 7], ["YTO", "YTO 5029", "Yabancı dil olarak Türkçe öğretiminde standartlaşma uygulamaları", "Dr. Burak ASMA", "Güz", 1, "Seçmeli", "S", "3/0", 3, 7], ["YTO", "YTO 5030", "Yabancı Dil Olarak Türkçe öğretiminin güncel durumu ve sorunları", "Doç. Dr. Betül KOPARAN", "Bahar", 2, "Seçmeli", "S", "3/0", 3, 7], ["YTO", "YTO 5004", "Yabancı dil olarak Türkçe öğretiminde cümle bilgisi", "Prof. Dr. Yusuf TEPELİ", "Bahar", 2, "Seçmeli", "S", "3/0", 3, 7], ["YTO", "YTO 5006", "Yabancı dil olarak Türkçe öğretiminde kalıp sözler", "Prof. Dr. Yusuf TEPELİ", "Bahar", 2, "Seçmeli", "S", "3/0", 3, 7], ["YTO", "YTO 5008", "Yabancı dil olarak Türkçe öğretiminde metin bilgisi", "Prof. Dr. Mehmet CANBULAT", "Bahar", 2, "Seçmeli", "S", "3/0", 3, 7], ["YTO", "YTO 5026", "Dil edinimi, öğrenimi ve öğretimi kuramları", "Prof. Dr. Mehmet CANBULAT", "Bahar", 2, "Seçmeli", "S", "3/0", 3, 7], ["YTO", "YTO 5018", "Türkçenin edebi varlığı ile yabancılara öğretimi", "Prof. Dr. Tülin ARSEVEN", "Bahar", 2, "Seçmeli", "S", "3/0", 3, 7], ["YTO", "YTO 5012", "Yabancı dil olarak Türkçe öğretiminde seviyelere göre içerik hazırlama", "Doç. Dr. Ahmet Zeki GÜVEN", "Bahar", 2, "Seçmeli", "S", "3/0", 3, 7], ["YTO", "YTO 5010", "Yabancı dil olarak Türkçe öğretiminde kaynakça incelemeleri", "Doç. Dr. Berker KURT", "Bahar", 2, "Seçmeli", "S", "3/0", 3, 7], ["YTO", "YTO 5014", "Yabancı dil olarak Türkçe öğretiminde kültür aktarımı", "Doç. Dr. Mevlüt GÜLMEZ", "Bahar", 2, "Seçmeli", "S", "3/0", 3, 7], ["YTO", "YTO 5020", "Yabancı dil olarak Türkçe öğretiminde ölçme ve değerlendirme", "Dr. Burak ASMA", "Bahar", 2, "Seçmeli", "S", "3/0", 3, 7], ["YTO", "YTO 5024", "Dil öğretiminde öğrenen kimliği", "Dr. Öğr. Üyesi Pınar ŞİMŞEK", "Bahar", 2, "Seçmeli", "S", "3/0", 3, 7], ["YTO", "YTO 5028", "Etkili iletişim ve diksiyon", "Dr. İmran Nazike AVCI", "Bahar", 2, "Seçmeli", "S", "3/0", 3, 7], ["YTO", "YTO 5003", "Yabancı dil olarak Türkçe öğretiminde dil bilgisi", "Doç. Dr. Bekir DİREKCİ", "Güz", 1, "Seçmeli", "S", "3/0", 3, 7], ["YTO", "YTO 5015", "Yabancı dil olarak Türkçe öğretiminde materyal hazırlama ve geliştirme", "Prof. Dr. Mehmet CANBULAT", "Güz", 1, "Seçmeli", "S", "3/0", 3, 7], ["YTO", "YTO 5025", "Yabancı dil olarak Türkçe öğretiminde teknoloji kullanımı", "Doç. Dr. Bilal ŞİMŞEK", "Güz", 1, "Seçmeli", "S", "3/0", 3, 7], ["TYL", "EBE 5002", "Yüksek Lisans Danışmanlık", "Danışman Öğretim Üyesi", "Bahar", 2, "Sabit", "Z", "0/1", 0, 1], ["TYL", "EBE 5006", "Yüksek Lisans Uzmanlık Alan Dersi", "Danışman Öğretim Üyesi", "Bahar", 2, "Sabit", "Z", "4/0", 0, 8], ["TYL", "EBE 5013", "Eğitim İstatistiği", "Eğitim Bilimleri Enstitüsü", "Bahar", 2, "Sabit", "Z", "3/0", 3, 6], ["TYL", "EBE 5088", "Yüksek Lisans Seminer", "Danışman Öğretim Üyesi", "Bahar", 2, "Sabit", "S", "0/2", 0, 5], ["TYL", "EBE 5004", "Yüksek Lisans Danışmanlık", "Danışman Öğretim Üyesi", "Bahar", 4, "Sabit", "Z", "0/1", 0, 1], ["TYL", "EBE 5008", "Yüksek Lisans Uzmanlık Alan Dersi", "Danışman Öğretim Üyesi", "Bahar", 4, "Sabit", "Z", "8/0", 0, 8], ["TYL", "EBE 5010", "Yüksek Lisans Tezi", "Danışman Öğretim Üyesi", "Bahar", 4, "Sabit", "Z", "0/0", 0, 21], ["YTR", "EBE 5002", "Yüksek Lisans Danışmanlık", "Danışman Öğretim Üyesi", "Bahar", 2, "Sabit", "Z", "0/1", 0, 1], ["YTR", "EBE 5006", "Yüksek Lisans Uzmanlık Alan Dersi", "Danışman Öğretim Üyesi", "Bahar", 2, "Sabit", "Z", "4/0", 0, 8], ["YTR", "EBE 5013", "Eğitim İstatistiği", "Eğitim Bilimleri Enstitüsü", "Bahar", 2, "Sabit", "Z", "3/0", 3, 6], ["YTR", "EBE 5088", "Yüksek Lisans Seminer", "Danışman Öğretim Üyesi", "Bahar", 2, "Sabit", "S", "0/2", 1, 5], ["YTR", "EBE 5004", "Yüksek Lisans Danışmanlık", "Danışman Öğretim Üyesi", "Bahar", 4, "Sabit", "Z", "0/1", 0, 1], ["YTR", "EBE 5008", "Yüksek Lisans Uzmanlık Alan Dersi", "Danışman Öğretim Üyesi", "Bahar", 4, "Sabit", "Z", "8/0", 0, 8], ["YTR", "EBE 5010", "Yüksek Lisans Tezi", "Danışman Öğretim Üyesi", "Bahar", 4, "Sabit", "Z", "0/0", 0, 21], ["YTO", "EBE 5002", "Yüksek Lisans Danışmanlık", "Danışman Öğretim Üyesi", "Bahar", 2, "Sabit", "Z", "0/1", 0, 1], ["YTO", "EBE 5013", "Eğitim İstatistiği", "Eğitim Bilimleri Enstitüsü", "Bahar", 2, "Sabit", "Z", "3/0", 3, 8], ["YTO", "EBE 5088", "Yüksek Lisans Seminer", "Danışman Öğretim Üyesi", "Bahar", 2, "Sabit", "Z", "3/0", 3, 7], ["DR", "EBE 6002", "Doktora Danışmanlık", "Danışman Öğretim Üyesi", "Bahar", 2, "Sabit", "Z", "0/1", 0, 1], ["DR", "EBE 6010", "Doktora Uzmanlık Alan Dersi", "Danışman Öğretim Üyesi", "Bahar", 2, "Sabit", "Z", "8/0", 0, 8], ["DR", "EBE 6022", "İleri Eğitim İstatistiği", "Eğitim Bilimleri Enstitüsü", "Bahar", 2, "Sabit", "Z", "3/0", 3, 7], ["DR", "EBE 6004", "Doktora Danışmanlık", "Danışman Öğretim Üyesi", "Bahar", 4, "Sabit", "Z", "0/1", 0, 1], ["DR", "EBE 6012", "Doktora Uzmanlık Alan Dersi", "Danışman Öğretim Üyesi", "Bahar", 4, "Sabit", "Z", "8/0", 0, 8], ["DR", "EBE 6098", "Doktora Seminer II", "Danışman Öğretim Üyesi", "Bahar", 4, "Sabit", "Z", "0/2", 0, 7], ["DR", "EBE 6006", "Doktora Danışmanlık", "Danışman Öğretim Üyesi", "Bahar", 6, "Sabit", "Z", "0/1", 0, 1], ["DR", "EBE 6014", "Doktora Uzmanlık Alan Dersi", "Danışman Öğretim Üyesi", "Bahar", 6, "Sabit", "Z", "8/0", 0, 8], ["DR", "EBE 6018", "Doktora Tezi II", "Danışman Öğretim Üyesi", "Bahar", 6, "Sabit", "Z", "0/0", 0, 21], ["DR", "EBE 6008", "Doktora Danışmanlık", "Danışman Öğretim Üyesi", "Bahar", 8, "Sabit", "Z", "0/1", 0, 1], ["DR", "EBE 6016", "Doktora Uzmanlık Alan Dersi", "Danışman Öğretim Üyesi", "Bahar", 8, "Sabit", "Z", "8/0", 0, 8], ["DR", "EBE 6020", "Doktora Tezi IV", "Danışman Öğretim Üyesi", "Bahar", 8, "Sabit", "Z", "0/0", 0, 21], ["TYL", "EBE 5001", "Yüksek Lisans Danışmanlık", "Danışman Öğretim Üyesi", "Güz", 1, "Sabit", "Z", "0/1", 0, 1], ["TYL", "EBE 5005", "Yüksek Lisans Uzmanlık Alan Dersi", "Danışman Öğretim Üyesi", "Güz", 1, "Sabit", "Z", "4/0", 0, 8], ["TYL", "EBE 5011", "Bilimsel Araştırma Teknikleri ve Etik", "Eğitim Bilimleri Enstitüsü", "Güz", 1, "Sabit", "Z", "3/0", 3, 6], ["TYL", "EBE 5003", "Yüksek Lisans Danışmanlık", "Danışman Öğretim Üyesi", "Güz", 3, "Sabit", "Z", "0/1", 0, 1], ["TYL", "EBE 5007", "Yüksek Lisans Uzmanlık Alan Dersi", "Danışman Öğretim Üyesi", "Güz", 3, "Sabit", "Z", "8/0", 0, 8], ["TYL", "EBE 5009", "Yüksek Lisans Tezi", "Danışman Öğretim Üyesi", "Güz", 3, "Sabit", "Z", "0/0", 0, 21], ["TYL", "EBE 5088", "Yüksek Lisans Seminer", "Danışman Öğretim Üyesi", "Güz", 3, "Sabit", "Z", "0/2", 0, 5], ["YTR", "EBE 5001", "Yüksek Lisans Danışmanlık", "Danışman Öğretim Üyesi", "Güz", 1, "Sabit", "Z", "0/1", 0, 1], ["YTR", "EBE 5005", "Yüksek Lisans Uzmanlık Alan Dersi", "Danışman Öğretim Üyesi", "Güz", 1, "Sabit", "Z", "4/0", 0, 8], ["YTR", "EBE 5011", "Bilimsel Araştırma Teknikleri ve Etik", "Eğitim Bilimleri Enstitüsü", "Güz", 1, "Sabit", "Z", "3/0", 3, 6], ["YTR", "EBE 5003", "Yüksek Lisans Danışmanlık", "Danışman Öğretim Üyesi", "Güz", 3, "Sabit", "Z", "0/1", 0, 1], ["YTR", "EBE 5007", "Yüksek Lisans Uzmanlık Alan Dersi", "Danışman Öğretim Üyesi", "Güz", 3, "Sabit", "Z", "8/0", 0, 8], ["YTR", "EBE 5009", "Yüksek Lisans Tezi", "Danışman Öğretim Üyesi", "Güz", 3, "Sabit", "Z", "0/0", 0, 21], ["YTR", "EBE 5088", "Yüksek Lisans Seminer", "Danışman Öğretim Üyesi", "Güz", 3, "Sabit", "Z", "0/1", 1, 5], ["YTO", "EBE 5001", "Yüksek Lisans Danışmanlık", "Danışman Öğretim Üyesi", "Güz", 1, "Sabit", "Z", "0/1", 0, 1], ["YTO", "EBE 5011", "Bilimsel Araştırma Yöntemleri ve Etik", "Eğitim Bilimleri Enstitüsü", "Güz", 1, "Sabit", "Z", "3/0", 3, 8], ["YTO", "EBE 5003", "Yüksek Lisans Danışmanlık", "Danışman Öğretim Üyesi", "Güz", 3, "Sabit", "Z", "0/1", 0, 1], ["YTO", "EBE 5007", "Yüksek Lisans Uzmanlık Alan Dersi", "Danışman Öğretim Üyesi", "Güz", 3, "Sabit", "Z", "4/0", 3, 8], ["YTO", "EBE 5009", "Yüksek Lisans Tezi", "Danışman Öğretim Üyesi", "Güz", 3, "Sabit", "Z", "0/0", 0, 21], ["DR", "EBE 6001", "Doktora Danışmanlık", "Danışman Öğretim Üyesi", "Güz", 1, "Sabit", "Z", "0/1", 0, 1], ["DR", "EBE 6009", "Doktora Uzmanlık Alan Dersi", "Danışman Öğretim Üyesi", "Güz", 1, "Sabit", "Z", "8/0", 0, 8], ["DR", "EBE 6000", "İleri Bilimsel Araştırma Teknikleri ve Etik", "Eğitim Bilimleri Enstitüsü", "Güz", 1, "Sabit", "Z", "3/0", 3, 7], ["DR", "EBE 6003", "Doktora Danışmanlık", "Danışman Öğretim Üyesi", "Güz", 3, "Sabit", "Z", "0/1", 0, 1], ["DR", "EBE 6011", "Doktora Uzmanlık Alan Dersi", "Danışman Öğretim Üyesi", "Güz", 3, "Sabit", "Z", "8/0", 0, 8], ["DR", "EBE 6099", "Doktora Seminer I", "Danışman Öğretim Üyesi", "Güz", 3, "Sabit", "Z", "0/2", 0, 7], ["DR", "EBE 6005", "Doktora Danışmanlık", "Danışman Öğretim Üyesi", "Güz", 5, "Sabit", "Z", "0/1", 0, 1], ["DR", "EBE 6013", "Doktora Uzmanlık Alan Dersi", "Danışman Öğretim Üyesi", "Güz", 5, "Sabit", "Z", "8/0", 0, 8], ["DR", "EBE 6017", "Doktora Tezi I", "Danışman Öğretim Üyesi", "Güz", 5, "Sabit", "Z", "0/0", 0, 21], ["DR", "EBE 6007", "Doktora Danışmanlık", "Danışman Öğretim Üyesi", "Güz", 7, "Sabit", "Z", "0/1", 0, 1], ["DR", "EBE 6015", "Doktora Uzmanlık Alan Dersi", "Danışman Öğretim Üyesi", "Güz", 7, "Sabit", "Z", "8/0", 0, 8], ["DR", "EBE 6019", "Doktora Tezi III", "Danışman Öğretim Üyesi", "Güz", 7, "Sabit", "Z", "0/0", 0, 21]]};
+const COLS=['p','kod','ad','hoca','donem','yy','tur','zs','tu','k','akts'];
+const XH=['Program','Ders Kodu','Ders Adı','Öğretim Üyesi','Dönem','Yarıyıl','Tür','Z/S','T/U','K','AKTS'];
+const toObj=a=>Object.fromEntries(COLS.map((k,i)=>[k,a[i]]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
+const TU=s=>String(s).toLocaleUpperCase('tr');
 const LOCAL=!API_URL;
-let S={d:{}},cur=null,draft={},admin_ok=false,pin='';
-const mine=(p,h)=>C[p].filter(c=>c[2]==h);
-const sel=(p,h)=>mine(p,h).filter(c=>c[3]!='zg');
-const zor=(p,h)=>sel(p,h).find(c=>c[3]=='z');
-function pool(p,h){return C[p].filter(c=>c[2]!=h&&!['g','zg','z'].includes(c[3])).map(c=>[c[0],c[1],c[4]||2,H[c[2]]]).concat(X[p].map(x=>[x[0],x[1],x[2]||2,'']))}
-function ek(v){const a=String(v||'').split('|');return {code:a[1]||'',name:a[2]||''}}
-function okv(v){if(!v)return false;if(v.startsWith('EK')){const e=ek(v);return !!e.name.trim()}return true}
-function need(h){return Object.keys(P).filter(p=>sel(p,h).length&&!zor(p,h))}
-function done(h){const d=S.d[h]||{};return need(h).every(p=>okv(d[p]))&&Object.keys(d).every(p=>!String(d[p]).startsWith('EK')||okv(d[p]))}
+let A=JSON.parse(JSON.stringify(SEED.ayar)), DS=SEED.dersler.map(toObj), KD={}, cur=null, draft={}, pin='', admin_ok=false, edit=-1;
 
+// ---------- Kurallar ----------
+const progs=()=>A.programlar.map(p=>p.kod);
+const prog=k=>A.programlar.find(p=>p.kod==k)||{kod:k,ad:k,tam:TU(k),tur:'YL',son:4};
+const odd=()=>A.donem=='Güz';
+const sems=k=>{const r=[];for(let s=odd()?1:2;s<=+prog(k).son;s+=2)r.push(s);return r};
+const dm=c=>c.donem=='Her ikisi'||c.donem==A.donem;
+function semOf(c){const ss=sems(c.p);if(!ss.length)return 1;let y=+c.yy||ss[0];if((y%2==1)!=odd())y=odd()?y-1:y+1;if(y<ss[0])y=ss[0];if(y>ss[ss.length-1])y=ss[ss.length-1];return y}
+const aktif=()=>{const pas=new Set(A.hocalar.filter(h=>!h.aktif).map(h=>h.ad));return A.hocalar.filter(h=>h.aktif).map(h=>h.ad).filter(h=>!pas.has(h))};
+const mine=(p,h)=>DS.filter(c=>c.p==p&&c.hoca==h&&c.tur!='Sabit'&&dm(c));
+const zor=(p,h)=>mine(p,h).find(c=>c.tur=='Zorunlu');
+const need=h=>progs().filter(p=>mine(p,h).length&&!zor(p,h));
+const ek=v=>{const a=String(v||'').split('|');return {code:a[1]||'',name:a[2]||''}};
+const okv=v=>!!v&&(!v.startsWith('EK')||!!ek(v).name.trim());
+const done=h=>{const d=KD[h]||{};return need(h).every(p=>okv(d[p]))&&Object.keys(d).every(p=>!String(d[p]).startsWith('EK')||okv(d[p]))};
+function label(p,v){if(!v)return '';if(v=='YOK')return 'Açmayacak';if(v.startsWith('EK')){const e=ek(v);return (e.code?e.code+' ':'')+e.name+' (ek)'}const c=DS.find(c=>c.p==p&&c.kod==v);return v+(c?' '+c.ad:'')}
+function syncHocalar(){const have=new Set(A.hocalar.map(h=>h.ad));DS.filter(c=>c.tur!='Sabit'&&c.hoca).forEach(c=>{if(!have.has(c.hoca)){A.hocalar.push({ad:c.hoca,aktif:true});have.add(c.hoca)}})}
 
+// ---------- Sunucu ----------
+async function api(params,body){
+  if(body){const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({...body,pin})});return r.json()}
+  const r=await fetch(API_URL+'?'+new URLSearchParams(params));return r.json()}
+function lsGet(){try{return JSON.parse(localStorage.getItem('ders_secimi_demo')||'null')}catch(e){return null}}
+function lsSet(o){try{localStorage.setItem('ders_secimi_demo',JSON.stringify(o))}catch(e){}}
+async function load(){
+  if(LOCAL){const o=lsGet();if(o){A=o.ayar||A;DS=o.dersler||DS;KD=o.d||{}}showNet('Deneme kipi: Apps Script adresi girilmediği için kayıtlar yalnızca bu tarayıcıda tutuluyor.');return true}
+  try{const r=await api({action:'all'});if(!r||!r.ok)throw 0;
+    if(r.ayar)A=r.ayar;if(r.dersler&&r.dersler.length)DS=r.dersler.map(toObj);KD=r.d||{};showNet('');return true}
+  catch(e){showNet('Kayıtlar sunucudan okunamadı. İnternet bağlantınızı kontrol edip sayfayı yenileyiniz.');return false}}
+function lsAll(){lsSet({ayar:A,dersler:DS.map(c=>COLS.map(k=>c[k])),d:KD})}
+async function post(body){
+  if(LOCAL){if(body.action=='save'){if(!A.acik)return {ok:false,err:'Seçim kapalı'};KD[body.key]=body.d}
+    if(body.action=='delete')delete KD[body.key];if(body.action=='setAyar')A=body.ayar;if(body.action=='setDersler')DS=body.dersler.map(toObj);if(body.action=='arsiv')KD={};lsAll();return {ok:true}}
+  try{return await api(null,body)}catch(e){return {ok:false,err:'Bağlantı hatası'}}}
+function showNet(t){$('net').textContent=t;$('net').hidden=!t}
+function header(){const t=`${A.yil} ${A.donem} Lisansüstü Ders Seçimi`;$('title').textContent=t;document.title=t;$('closed').hidden=A.acik!==false}
+
+// ---------- Seçim sayfası ----------
 function names(){
-  $('names').innerHTML=Object.keys(H).map(h=>{const n=need(h).length,ok=done(h),c=Object.keys(S.d[h]||{}).length;
-    return `<button class="nm" data-h="${h}" aria-pressed="${h==cur}"><span>${esc(H[h])}</span><small class="${ok?'ok':''}">${ok?'Tamamlandı':n?(c?'Eksik':'Bekliyor'):'Seçim yok'}</small></button>`}).join('');
+  const hs=aktif();
+  $('names').innerHTML=hs.map((h,i)=>{const n=need(h).length,ok=done(h),c=Object.keys(KD[h]||{}).length;
+    return `<button class="nm" data-i="${i}" aria-pressed="${h==cur}"><span>${esc(h)}</span><small class="${ok?'ok':''}">${ok?'Tamamlandı':n?(c?'Eksik':'Bekliyor'):'Seçim yok'}</small></button>`}).join('')||'<p class="hint">Aktif öğretim üyesi bulunmuyor.</p>';
 }
-function tag(c){return c[3]=='zg'?'<span class="tag g">Güz yarıyılı zorunlu dersi</span>':c[3]=='z'?'<span class="tag z">Zorunlu ders, açılacak</span>':''}
 function panel(){
-  if(!cur)return;
-  const h=cur;
-  const cards=Object.keys(P).map(p=>{
-    const all=mine(p,h),z=zor(p,h),v=draft[p];
-    let body='';
-    if(!all.length)body='<div class="empty">Bu programın müfredatında size ait ders bulunmuyor.</div>';
-    body+=all.map(c=>{const dis=c[3]=='zg'||(z&&c!==z)||c[3]=='z';const chk=(c[3]=='z')||v==c[0];
-        return `<label class="opt${dis?' dis':''}"><input type="radio" name="${p}" value="${esc(c[0])}"${chk?' checked':''}${dis?' disabled':''}><span><span class="c">${esc(c[0])}</span> <span class="t">${esc(c[1])}</span>${tag(c)}${z&&c!==z&&c[3]!='zg'?'<span class="tag g">Zorunlu dersiniz nedeniyle bu programdaki hakkınız kullanıldı</span>':''}</span></label>`}).join('');
-    if(!z){
-      const isE=String(v||'').startsWith('EK'),e=ek(v);
-      body+=`<label class="opt"><input type="radio" name="${p}" value="EK"${isE?' checked':''}><span>Listede olmayan bir dersi açacağım</span></label>
-      <div class="ek" data-p="${p}"${isE?'':' hidden'}><div class="man"><input data-k="code" placeholder="Ders kodu" value="${esc(e.code)}"><input data-k="name" placeholder="Ders adı" value="${esc(e.name)}"></div></div>`;
-      body+=`<label class="opt none"><input type="radio" name="${p}" value="YOK"${v=='YOK'?' checked':''}><span>Bu programda ders açmayacağım</span></label>`;
-    }
-    return `<div class="card"><h3>${esc(P[p])}</h3><div class="meta">${all.length} ders listelendi</div>${body}</div>`}).join('');
-  $('panel').innerHTML=`<div class="who"><h2>${esc(H[h])}</h2><span class="msg">${need(h).length} programda karar vermeniz gerekiyor</span></div><div class="cards">${cards}</div>
-  <div class="bar"><button class="btn pri" id="save">Kaydet</button><button class="btn" id="clr">Seçimleri temizle</button><span class="msg" id="msg"></span></div>`;
-  const ekv=p=>{const b=$('panel').querySelector(`.ek[data-p="${p}"]`);return 'EK|'+b.querySelector('[data-k=code]').value.replace(/\|/g,' ')+'|'+b.querySelector('[data-k=name]').value.replace(/\|/g,' ')};
-  $('panel').querySelectorAll('input[type=radio]').forEach(i=>i.addEventListener('change',()=>{const b=$('panel').querySelector(`.ek[data-p="${i.name}"]`);
+  if(!cur)return;const h=cur,lock=A.acik===false;
+  const cards=progs().map(p=>{
+    const all=mine(p,h),z=zor(p,h),v=draft[p];let body='';
+    if(!all.length)body='<div class="empty">Bu programda bu dönem için size ait ders bulunmuyor.</div>';
+    body+=all.map(c=>{const dis=lock||(z&&c!==z)||c===z;const chk=c===z||v==c.kod;
+      return `<label class="opt${dis?' dis':''}"><input type="radio" name="${esc(p)}" value="${esc(c.kod)}"${chk?' checked':''}${dis?' disabled':''}><span><span class="c">${esc(c.kod)}</span> <span class="t">${esc(c.ad)}</span>${c===z?'<span class="tag z">Zorunlu ders, açılacak</span>':''}${z&&c!==z?'<span class="tag g">Zorunlu dersiniz nedeniyle bu programdaki hakkınız kullanıldı</span>':''}</span></label>`}).join('');
+    if(!z){const isE=String(v||'').startsWith('EK'),e=ek(v),d=lock?' disabled':'';
+      body+=`<label class="opt${lock?' dis':''}"><input type="radio" name="${esc(p)}" value="EK"${isE?' checked':''}${d}><span>Listede olmayan bir dersi açacağım</span></label>
+      <div class="ek" data-p="${esc(p)}"${isE?'':' hidden'}><div class="man"><input type="text" data-k="code" placeholder="Ders kodu" value="${esc(e.code)}"${d}><input type="text" data-k="name" placeholder="Ders adı" value="${esc(e.name)}"${d}></div></div>
+      <label class="opt none${lock?' dis':''}"><input type="radio" name="${esc(p)}" value="YOK"${v=='YOK'?' checked':''}${d}><span>Bu programda ders açmayacağım</span></label>`}
+    return `<div class="card"><h3>${esc(prog(p).ad)}</h3><div class="meta">${all.length} ders listelendi</div>${body}</div>`}).join('');
+  $('panel').innerHTML=`<div class="who"><h2>${esc(h)}</h2><span class="msg">${need(h).length} programda karar vermeniz gerekiyor</span></div><div class="cards">${cards}</div>
+  <div class="bar">${lock?'<span class="msg err">Seçim süreci kapalı olduğu için değişiklik yapılamaz.</span>':'<button class="btn pri" id="save">Kaydet</button><button class="btn" id="clr">Seçimleri temizle</button><span class="msg" id="msg"></span>'}</div>`;
+  if(lock)return;
+  const ekv=p=>{const b=[...$('panel').querySelectorAll('.ek')].find(x=>x.dataset.p==p);return 'EK|'+b.querySelector('[data-k=code]').value.replace(/\|/g,' ')+'|'+b.querySelector('[data-k=name]').value.replace(/\|/g,' ')};
+  $('panel').querySelectorAll('input[type=radio]').forEach(i=>i.addEventListener('change',()=>{const b=[...$('panel').querySelectorAll('.ek')].find(x=>x.dataset.p==i.name);
     if(b){b.hidden=i.value!='EK';if(i.value=='EK')b.querySelector('[data-k=name]').focus()}draft[i.name]=i.value=='EK'?ekv(i.name):i.value;chk()}));
   $('panel').querySelectorAll('.ek input').forEach(el=>el.addEventListener('input',()=>{const p=el.closest('.ek').dataset.p;draft[p]=ekv(p);chk()}));
-  $('save').addEventListener('click',save);
-  $('clr').addEventListener('click',()=>{draft={};panel()});
-  chk();
+  $('save').addEventListener('click',save);$('clr').addEventListener('click',()=>{draft={};panel()});chk();
 }
-
-function chk(){const miss=Object.keys(P).filter(p=>need(cur).includes(p)?!okv(draft[p]):String(draft[p]||'').startsWith('EK')&&!okv(draft[p]));const m=$('msg');if(!m)return;
-  m.className='msg'+(miss.length?' err':'');m.textContent=miss.length?`Karar verilmemiş: ${miss.map(p=>P[p]).join(', ')}`:'Tüm programlar için karar verildi.'}
-function pick(h){cur=h;draft={...(S.d[h]||{})};names();panel();$('panel').scrollIntoView({behavior:'smooth',block:'start'})}
-
-// ---- Sunucu (Google Apps Script) ----
-async function api(params,body){
-  if(LOCAL)throw new Error('local');
-  if(body){const r=await fetch(API_URL,{method:'POST',body:JSON.stringify(body)});return r.json()}
-  const r=await fetch(API_URL+'?'+new URLSearchParams(params));return r.json()
-}
-function localLoad(){try{S=JSON.parse(localStorage.getItem('bahar27_gh')||'{"d":{}}')}catch(e){S={d:{}}}S.d=S.d||{}}
-function localSave(){try{localStorage.setItem('bahar27_gh',JSON.stringify(S))}catch(e){}}
-async function load(quiet){
-  if(LOCAL){localLoad();return true}
-  try{const r=await api({action:'list'});if(r&&r.ok){S.d=r.d||{};return true}}catch(e){}
-  if(!quiet)$('net').textContent='Kayıtlar sunucudan okunamadı. İnternet bağlantınızı kontrol edip sayfayı yenileyiniz.';
-  return false
-}
-function texts(d){const o={};for(const p of Object.keys(P))o[p]=label(p,d[p]);return o}
-function label(p,v){if(!v)return '';if(v=='YOK')return 'Açmayacak';if(v.startsWith('EK')){const e=ek(v);return (e.code?e.code+' ':'')+e.name+' (ek)'}const c=C[p].find(c=>c[0]==v);return v+(c?' '+c[1]:'')}
+function chk(){const m=$('msg');if(!m)return;const miss=progs().filter(p=>need(cur).includes(p)?!okv(draft[p]):String(draft[p]||'').startsWith('EK')&&!okv(draft[p]));
+  m.className='msg'+(miss.length?' err':'');m.textContent=miss.length?`Karar verilmemiş: ${miss.map(p=>prog(p).ad).join(', ')}`:'Tüm programlar için karar verildi.'}
+function pick(h){cur=h;draft={...(KD[h]||{})};names();panel();$('panel').scrollIntoView({behavior:'smooth',block:'start'})}
 async function save(){
-  const m=$('msg'),b=$('save');
-  const d={};for(const p of Object.keys(P))if(draft[p])d[p]=draft[p];
+  const m=$('msg'),b=$('save'),d={};for(const p of progs())if(draft[p])d[p]=draft[p];
   b.disabled=true;m.className='msg';m.textContent='Kaydediliyor…';
-  try{
-    if(LOCAL){S.d[cur]=d;localSave()}
-    else{const r=await api(null,{action:'save',key:cur,name:H[cur],d,text:texts(d)});if(!r||!r.ok)throw new Error(r&&r.err||'');S.d[cur]=d}
-    m.textContent=LOCAL?'Bu tarayıcıda kaydedildi (deneme kipi).':'Kaydedildi. Teşekkür ederiz.';
-  }catch(e){m.className='msg err';m.textContent='Kaydedilemedi. Lütfen tekrar deneyiniz.'}
-  b.disabled=false;names();
-}
+  const text={};progs().forEach(p=>text[p]=label(p,d[p]));
+  const r=await post({action:'save',key:cur,d,text});
+  if(r&&r.ok){KD[cur]=d;m.textContent=LOCAL?'Bu tarayıcıda kaydedildi (deneme kipi).':'Kaydedildi. Teşekkür ederiz.'}
+  else{m.className='msg err';m.textContent=r&&r.err=='Seçim kapalı'?'Seçim süreci kapatıldığı için kaydedilemedi.':'Kaydedilemedi. Lütfen tekrar deneyiniz.'}
+  b.disabled=false;names()}
 
-// ---- Yönetici paneli ----
-function decided(p){const out=[];for(const h of Object.keys(H)){const z=zor(p,h);if(z){out.push(z);continue}
-  const v=(S.d[h]||{})[p];if(v&&v!='YOK'){if(v.startsWith('EK')){if(okv(v)){const e=ek(v),x=pool(p,h).find(x=>x[0]==e.code);out.push([e.code,e.name,h,'e',x?x[2]:2])}continue}
-  const c=C[p].find(c=>c[0]==v);if(c)out.push(c)}}return out}
-function adminView(){
-  const hs=Object.keys(H),ok=hs.filter(done).length;
-  const opened=Object.keys(P).reduce((a,p)=>a+decided(p).length,0);const dup=[];
-  Object.keys(P).forEach(p=>{const seen={};decided(p).forEach(c=>{if(c[0]&&seen[c[0]])dup.push(P[p]+': '+c[0]);seen[c[0]]=1})});
+// ---------- Yönetici: durum ----------
+function decided(p){const out=[];for(const h of aktif()){const z=zor(p,h);if(z){out.push({...z,s:semOf(z)});continue}
+  const v=(KD[h]||{})[p];if(!v||v=='YOK')continue;
+  if(v.startsWith('EK')){if(okv(v)){const e=ek(v);out.push({p,kod:e.code,ad:e.name,hoca:h,tur:'Seçmeli',zs:'S',tu:'3/0',k:3,akts:defAkts(p),s:sems(p)[0]||1})}continue}
+  const c=DS.find(c=>c.p==p&&c.kod==v);if(c)out.push({...c,s:semOf(c)})}return out}
+function defAkts(p){const c=DS.find(c=>c.p==p&&c.tur=='Seçmeli');return c?c.akts:''}
+function stateUI(){const on=A.acik!==false;['st1','st2'].forEach(i=>{$(i).className='state '+(on?'on':'off');$(i).textContent=on?'Seçim açık':'Seçim kapalı'});
+  ['tgl1','tgl2'].forEach(i=>{$(i).textContent=on?'Seçimi durdur':'Seçimi yeniden aç';$(i).className='btn'+(on?' dan':' pri')})}
+function durum(){
+  stateUI();const hs=aktif(),ok=hs.filter(done).length;
+  const opened=progs().reduce((a,p)=>a+decided(p).length,0),dup=[];
+  progs().forEach(p=>{const seen={};decided(p).forEach(c=>{if(c.kod&&seen[c.kod])dup.push(prog(p).ad+': '+c.kod);seen[c.kod]=1})});
   $('stats').innerHTML=`<div><b>${ok}/${hs.length}</b><span>öğretim üyesi tamamladı</span></div><div><b>${hs.length-ok}</b><span>karar bekleyen</span></div><div><b>${opened}</b><span>açılacak ders</span></div>`+(dup.length?`<p class="msg err" style="flex-basis:100%;margin:0">Aynı dersi birden fazla öğretim üyesi seçti: ${esc(dup.join(', '))}</p>`:'');
-  $('mat').innerHTML=`<thead><tr><th>Öğretim üyesi</th>${Object.keys(P).map(p=>`<th>${esc(P[p])}</th>`).join('')}<th></th></tr></thead><tbody>`+
-   hs.map(h=>`<tr><td class="ok">${esc(H[h])}</td>${Object.keys(P).map(p=>{const z=zor(p,h);if(z)return `<td class="ok">${esc(z[0])} (zorunlu)</td>`;
-     const v=(S.d[h]||{})[p];if(v&&v.startsWith('EK'))return okv(v)?`<td class="ok">${esc(label(p,v))}</td>`:'<td class="w">Ek ders eksik</td>';
-     if(!sel(p,h).length)return '<td class="na">Ders yok</td>';if(!v)return '<td class="w">Bekliyor</td>';if(v=='YOK')return '<td>Açmayacak</td>';return `<td class="ok">${esc(label(p,v))}</td>`}).join('')}
-     <td>${S.d[h]?`<button class="lnk" data-del="${h}">Sıfırla</button>`:''}</td></tr>`).join('')+'</tbody>';
-  const left=hs.length-ok;
-  $('dWarn').textContent=left?`${left} öğretim üyesi henüz kararını tamamlamadı. Çizelge şu anki kararlarla oluşturulur.`:'Bütün kararlar tamamlandı. Çizelge hazır.';
-  $('dWarn').className='msg'+(left?' err':'');
-}
-async function auth(e){
-  e.preventDefault();const v=$('pin').value;$('aMsg').textContent='Kontrol ediliyor…';
-  let ok=LOCAL;
-  if(!LOCAL){try{const r=await api({action:'auth',pin:v});ok=!!(r&&r.ok)}catch(x){ok=false}}
-  if(!ok){$('aMsg').textContent='Şifre doğrulanamadı.';return}
-  admin_ok=true;pin=v;$('login').hidden=true;$('adm').hidden=false;await load();adminView();
-}
-async function del(h){
-  if(!confirmBox(h))return;
-}
-function confirmBox(h){
-  const box=$('conf');box.hidden=false;$('confT').textContent=`${H[h]} için kaydedilmiş seçimler silinecek. Emin misiniz?`;
-  $('confY').onclick=async()=>{box.hidden=true;
-    try{if(LOCAL){delete S.d[h];localSave()}else{const r=await api(null,{action:'delete',key:h,pin});if(!r||!r.ok)throw 0;delete S.d[h]}}catch(x){$('dMsg').textContent='Silinemedi.'}
-    adminView();names()};
-  $('confN').onclick=()=>{box.hidden=true};
-  return false;
-}
+  $('mat').innerHTML=`<thead><tr><th>Öğretim üyesi</th>${progs().map(p=>`<th>${esc(prog(p).ad)}</th>`).join('')}<th></th></tr></thead><tbody>`+
+   hs.map((h,i)=>`<tr><td class="ok">${esc(h)}</td>${progs().map(p=>{const z=zor(p,h);if(z)return `<td class="ok">${esc(z.kod)} (zorunlu)</td>`;
+     const v=(KD[h]||{})[p];if(v&&v.startsWith('EK'))return okv(v)?`<td class="ok">${esc(label(p,v))}</td>`:'<td class="w">Ek ders eksik</td>';
+     if(!mine(p,h).length&&!v)return '<td class="na">Ders yok</td>';if(!v)return '<td class="w">Bekliyor</td>';if(v=='YOK')return '<td>Açmayacak</td>';return `<td class="ok">${esc(label(p,v))}</td>`}).join('')}
+     <td>${KD[h]?`<button class="lnk" data-del="${i}">Sıfırla</button>`:''}</td></tr>`).join('')+'</tbody>';
+  const left=hs.length-ok;$('dWarn').textContent=left?`${left} öğretim üyesi henüz kararını tamamlamadı. Çizelge şu anki kararlarla oluşturulur.`:'Bütün kararlar tamamlandı. Çizelge hazır.';$('dWarn').className='msg'+(left?' err':'')}
+function ask(text,fn){$('conf').hidden=false;$('confT').textContent=text;$('confY').onclick=()=>{$('conf').hidden=true;fn()};$('confN').onclick=()=>{$('conf').hidden=true}}
+async function toggle(){const on=A.acik!==false;
+  ask(on?'Ders seçimi durdurulacak. Öğretim üyeleri artık kayıt yapamayacak.':'Ders seçimi yeniden açılacak.',async()=>{
+    const n={...A,acik:!on};const r=await post({action:'setAyar',ayar:n});if(r&&r.ok){A=n;header();durum();names();if(cur)panel()}else $('dMsg').textContent='Değiştirilemedi.'})}
 function saveBlob(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
-function csv(){const r=[['Öğretim üyesi',...Object.values(P)]];
-  for(const h of Object.keys(H))r.push([H[h],...Object.keys(P).map(p=>{const z=zor(p,h);if(z)return z[0]+' (zorunlu)';const v=(S.d[h]||{})[p];if(v)return label(p,v);if(!sel(p,h).length)return 'Ders yok';return 'Bekliyor'})]);
+function csv(){const r=[['Öğretim üyesi',...progs().map(p=>prog(p).ad)]];
+  for(const h of aktif())r.push([h,...progs().map(p=>{const z=zor(p,h);if(z)return z.kod+' (zorunlu)';const v=(KD[h]||{})[p];if(v)return label(p,v);return mine(p,h).length?'Bekliyor':'Ders yok'})]);
   return '﻿'+r.map(x=>x.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n')}
 
-// ---- Word çizelgesi (sablon.docx doldurulur) ----
+// ---------- Word çizelgesi ----------
 const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
-const ORDER=[['TYL',2],['TYL',4],['DR',2],['DR',4],['DR',6],['DR',8],['YTR',2],['YTR',4],['YTO',2]];
-function rowsFor(p,s){
-  const rows=FIX[p].filter(r=>r[0]==s).map(r=>({sube:'',code:r[1],name:r[2],sem:s,zs:r[3],tu:r[4],k:r[5],akts:r[6],who:r[7],unit:''}));
-  decided(p).filter(c=>(c[4]||2)==s).sort((a,b)=>a[0].localeCompare(b[0],'tr')).forEach(c=>rows.push({sube:'1',code:c[0],name:c[1],sem:s,zs:c[3]=='z'?'Z':'S',tu:'3/0',k:3,akts:c[5]||AK[p],who:H[c[2]],unit:'Eğitim Fakültesi'}));
-  return rows}
+const txt=n=>[...n.getElementsByTagNameNS(W,'t')].map(t=>t.textContent).join('');
 function setCell(tc,text,donor){
   const ps=[...tc.getElementsByTagNameNS(W,'p')];ps.slice(1).forEach(p=>p.parentNode.removeChild(p));
   const p=ps[0];let rs=[...p.getElementsByTagNameNS(W,'r')];
   if(!rs.length){p.appendChild(donor.cloneNode(true));rs=[...p.getElementsByTagNameNS(W,'r')]}
   rs.slice(1).forEach(r=>r.parentNode.removeChild(r));
   const r=rs[0];[...r.childNodes].forEach(n=>{if(n.localName!='rPr')r.removeChild(n)});
-  const t=r.ownerDocument.createElementNS(W,'w:t');t.setAttribute('xml:space','preserve');t.textContent=String(text);r.appendChild(t);
-}
+  const t=r.ownerDocument.createElementNS(W,'w:t');t.setAttribute('xml:space','preserve');t.textContent=String(text??'');r.appendChild(t)}
+function setPara(p,text){const rs=[...p.getElementsByTagNameNS(W,'r')].filter(r=>r.getElementsByTagNameNS(W,'t').length);if(!rs.length)return;
+  rs.slice(1).forEach(r=>r.parentNode.removeChild(r));const t=rs[0].getElementsByTagNameNS(W,'t');[...t].slice(1).forEach(x=>x.parentNode.removeChild(x));t[0].textContent=text;t[0].setAttribute('xml:space','preserve')}
+function rowsFor(p,s){
+  const fix=DS.filter(c=>c.p==p&&c.tur=='Sabit'&&dm(c)&&+c.yy==s&&!(inPool(p,s)&&c.zs=='S')).map(c=>['',c.kod,c.ad,'Örgün',s,c.zs,c.tu,c.k,c.akts,c.hoca,'']);
+  const row=c=>['1',c.kod,c.ad,'Örgün',s,c.zs||(c.tur=='Zorunlu'?'Z':'S'),c.tu||'3/0',c.k??3,c.akts,c.hoca,A.birim||''];
+  const srt=(a,b)=>String(a.kod).localeCompare(String(b.kod),'tr');
+  const zr=decided(p).filter(c=>c.tur=='Zorunlu'&&c.s==s).sort(srt).map(row);
+  const el=havuz(p)?[]:decided(p).filter(c=>c.tur!='Zorunlu'&&c.s==s).sort(srt).map(row);
+  return fix.concat(zr,el)}
+// Seçmeliler havuz sistemiyle açılır: programın bütün seçmelileri her yarıyılın altında ayrı tabloda listelenir
+const dersSon=p=>+(prog(p).ders||(prog(p).tur=='DR'?4:2));
+const havuz=p=>prog(p).havuz!==false;
+const inPool=(p,s)=>havuz(p)&&s<=dersSon(p);
+function poolFor(p,s){if(!inPool(p,s))return [];const sabS=DS.filter(c=>c.p==p&&c.tur=='Sabit'&&dm(c)&&+c.yy==s&&c.zs=='S').map(c=>['',c.kod,c.ad,'Örgün',s,c.zs,c.tu,c.k,c.akts,c.hoca,'']);
+  return sabS.concat(decided(p).filter(c=>c.tur!='Zorunlu').sort((a,b)=>String(a.kod).localeCompare(String(b.kod),'tr')).map(c=>['1',c.kod,c.ad,'Örgün',s,c.zs||'S',c.tu||'3/0',c.k??3,c.akts,c.hoca,A.birim||'']))}
 async function makeDocx(){
   const m=$('dMsg');m.textContent='Çizelge hazırlanıyor…';
   try{
     if(!window.JSZip)throw new Error('JSZip yüklenemedi');
-    const buf=await (await fetch('sablon.docx')).arrayBuffer();
-    const zip=await JSZip.loadAsync(buf);
-    const xml=await zip.file('word/document.xml').async('string');
-    const doc=new DOMParser().parseFromString(xml,'application/xml');
-    const body=doc.getElementsByTagNameNS(W,'body')[0];
-    const tbls=[...body.childNodes].filter(n=>n.localName=='tbl');
-    if(tbls.length!=ORDER.length)throw new Error('Şablondaki tablo sayısı beklenenden farklı');
-    tbls.forEach((tbl,i)=>{
-      const [p,s]=ORDER[i];
-      const trs=[...tbl.childNodes].filter(n=>n.localName=='tr');
-      const tpl=trs[trs.length-1].cloneNode(true);
-      trs.slice(1).forEach(tr=>tbl.removeChild(tr));
-      for(const r of rowsFor(p,s)){
-        const tr=tpl.cloneNode(true);const tcs=[...tr.childNodes].filter(n=>n.localName=='tc');
-        const donor=[...tcs[1].getElementsByTagNameNS(W,'r')][0].cloneNode(true);
-        const vals=tcs.length==11?[r.sube,r.code,r.name,'Örgün',r.sem,r.zs,r.tu,r.k,r.akts,r.who,r.unit]:[r.sube,r.code,r.name,'Örgün',r.zs,r.tu,r.k,r.akts,r.who,r.unit];
-        tcs.forEach((tc,j)=>setCell(tc,vals[j]??'',donor));
-        tbl.appendChild(tr);
-      }
+    const zip=await JSZip.loadAsync(await (await fetch('sablon.docx')).arrayBuffer());
+    const doc=new DOMParser().parseFromString(await zip.file('word/document.xml').async('string'),'application/xml');
+    const body=doc.getElementsByTagNameNS(W,'body')[0],kids=[...body.childNodes].filter(n=>n.nodeType==1);
+    const sect=kids.find(n=>n.localName=='sectPr');
+    const tops=kids.map((n,i)=>n.localName=='p'&&txt(n).trim()=='AKDENİZ ÜNİVERSİTESİ'?i:-1).filter(i=>i>=0);
+    const secA=kids.slice(tops[0],tops[1]),secB=kids.slice(tops[1],tops[2]||kids.length-1);
+    const part=sec=>{const si=sec.findIndex(n=>n.localName=='p'&&/YARIYIL/.test(txt(n)));return {hdr:sec.slice(0,si),sub:sec[si],tbl:sec.find(n=>n.localName=='tbl'),sec:sec.find(n=>n.localName=='p'&&/^SEÇMELİ DERSLER/.test(txt(n).trim()))}};
+    const A1=part(secA),B1=part(secB),foot=secA.filter(n=>n.localName=='p'&&/^\s*\*/.test(txt(n)));
+    const tblYL=A1.tbl,tblDR=B1.tbl,secP=A1.sec||B1.sec;
+    kids.forEach(n=>{if(n!==sect)body.removeChild(n)});
+    const add=n=>body.insertBefore(n,sect);
+    const DON=TU(A.donem),YIL=String(A.yil).replace('-','/');
+    progs().forEach((p,pi)=>{
+      const P=prog(p);
+      (pi?B1.hdr:A1.hdr).forEach(n=>{const c=n.cloneNode(true),t=txt(c).trim();
+        if(/DÖNEMİ/.test(t))setPara(c,`${YIL} EĞİTİM ÖĞRETİM YILI ${DON} DÖNEMİ`);
+        else if(/(LİSANS|DOKTORA)$/.test(t))setPara(c,P.tam);
+        add(c)});
+      const mk=rows=>{const tbl=(P.tur=='DR'?tblDR:tblYL).cloneNode(true);
+        const trs=[...tbl.childNodes].filter(n=>n.localName=='tr'),tpl=trs[trs.length-1];
+        trs.slice(1).forEach(tr=>tbl.removeChild(tr));
+        for(const r of rows){const tr=tpl.cloneNode(true),tcs=[...tr.childNodes].filter(n=>n.localName=='tc');
+          const donor=[...tcs[1].getElementsByTagNameNS(W,'r')][0].cloneNode(true);
+          const vals=tcs.length>=11?r:[r[0],r[1],r[2],r[3],r[5],r[6],r[7],r[8],r[9],r[10]];
+          tcs.forEach((tc,j)=>setCell(tc,vals[j],donor));tbl.appendChild(tr)}
+        return tbl};
+      sems(p).forEach(s=>{
+        const sh=A1.sub.cloneNode(true);setPara(sh,`${s}. YARIYIL ${DON}`);add(sh);
+        add(mk(rowsFor(p,s)));
+        const pool=poolFor(p,s);
+        if(pool.length){if(secP)add(secP.cloneNode(true));else{const ph=A1.sub.cloneNode(true);setPara(ph,'SEÇMELİ DERSLER');add(ph)}add(mk(pool))}
+        add(doc.createElementNS(W,'w:p'));
+      });
+      if(pi==0)foot.forEach(n=>add(n.cloneNode(true)));
     });
     zip.file('word/document.xml',new XMLSerializer().serializeToString(doc));
     const out=await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
-    saveBlob('TÜRKÇE EĞİTİMİ BİLİM DALI LİSANSÜSTÜ DERS GÖREVLENDİRMELERİ 2026-2027 BAHAR YARIYILI.docx',out);
-    m.textContent='Çizelge indirildi.';
-  }catch(e){m.textContent='Çizelge oluşturulamadı: '+e.message}
-}
+    saveBlob(`TÜRKÇE EĞİTİMİ BİLİM DALI LİSANSÜSTÜ DERS GÖREVLENDİRMELERİ ${A.yil} ${DON} YARIYILI.docx`,out);
+    m.textContent='Çizelge indirildi.'}
+  catch(e){m.textContent='Çizelge oluşturulamadı: '+e.message}}
 
-function tab(y){$('vSec').hidden=y;$('vYon').hidden=!y;$('tSec').setAttribute('aria-pressed',!y);$('tYon').setAttribute('aria-pressed',y);
-  if(y&&admin_ok){load(true).then(()=>{adminView();names()})}}
-$('tSec').addEventListener('click',()=>tab(false));
-$('tYon').addEventListener('click',()=>tab(true));
-$('names').addEventListener('click',e=>{const b=e.target.closest('.nm');if(b)pick(b.dataset.h)});
-$('login').addEventListener('submit',auth);
-$('mat').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b)confirmBox(b.dataset.del)});
+// ---------- Yönetici: süreç ----------
+function surec(){stateUI();$('aYil').value=A.yil;$('aDon').value=A.donem;$('aBir').value=A.birim||''}
+async function saveAyar(n,msgEl,okText){const r=await post({action:'setAyar',ayar:n});if(r&&r.ok){A=n;header();names();msgEl.textContent=okText;msgEl.className='msg'}else{msgEl.textContent='Kaydedilemedi.';msgEl.className='msg err'}return r&&r.ok}
+
+// ---------- Yönetici: dersler ----------
+function progSel(el,all){el.innerHTML=(all?'<option value="">Bütün programlar</option>':'')+A.programlar.map(p=>`<option value="${esc(p.kod)}">${esc(p.ad)}</option>`).join('')}
+function dersler(){
+  progSel($('fForm').querySelector('[data-f=p]'));const f=$('dFil').value;progSel($('dFil'),true);$('dFil').value=f;
+  $('hList').innerHTML=A.hocalar.map(h=>`<option value="${esc(h.ad)}">`).join('');
+  const rows=DS.map((c,i)=>[c,i]).filter(([c])=>!$('dFil').value||c.p==$('dFil').value);
+  $('dTab').innerHTML=`<thead><tr><th>Program</th><th>Kod</th><th>Ders adı</th><th>Öğretim üyesi</th><th>Dönem</th><th>Yy</th><th>Tür</th><th>Z/S</th><th>T/U</th><th>K</th><th>AKTS</th><th></th></tr></thead><tbody>`+
+    rows.map(([c,i])=>`<tr><td>${esc(c.p)}</td><td style="white-space:nowrap">${esc(c.kod)}</td><td>${esc(c.ad)}</td><td>${esc(c.hoca)}</td><td>${esc(c.donem)}</td><td>${esc(c.yy)}</td><td>${esc(c.tur)}</td><td>${esc(c.zs)}</td><td>${esc(c.tu)}</td><td>${esc(c.k)}</td><td>${esc(c.akts)}</td><td><button class="lnk" data-ed="${i}">Düzenle</button><button class="lnk" data-rm="${i}">Sil</button></td></tr>`).join('')+'</tbody>';
+  $('dsMsg').textContent=`${rows.length} ders listeleniyor. Değişiklikler sunucuya kaydedilene kadar geçerli olmaz.`}
+function formGet(){const o={};$('fForm').querySelectorAll('[data-f]').forEach(el=>o[el.dataset.f]=el.value.trim());o.yy=+o.yy||'';o.k=o.k===''?'':+o.k;o.akts=o.akts===''?'':+o.akts;return o}
+function formSet(c){$('fForm').querySelectorAll('[data-f]').forEach(el=>el.value=c?(c[el.dataset.f]??''):(el.dataset.f=='tu'?'3/0':el.dataset.f=='k'?'3':el.tagName=='SELECT'?el.options[0].value:''))}
+function norm(v,list){v=String(v??'').trim().toLocaleLowerCase('tr');return list.find(x=>x.toLocaleLowerCase('tr')==v)}
+function fromRow(r,ln,errs){
+  const g=k=>{const key=Object.keys(r).find(x=>x.trim().toLocaleLowerCase('tr')==k.toLocaleLowerCase('tr'));return key?r[key]:''};
+  const pv=String(g('Program')).trim(),P=A.programlar.find(p=>p.kod.toLocaleLowerCase('tr')==pv.toLocaleLowerCase('tr')||p.ad.toLocaleLowerCase('tr')==pv.toLocaleLowerCase('tr')||p.tam.toLocaleLowerCase('tr')==pv.toLocaleLowerCase('tr'));
+  const c={p:P&&P.kod,kod:String(g('Ders Kodu')).trim(),ad:String(g('Ders Adı')).trim(),hoca:String(g('Öğretim Üyesi')).trim(),donem:norm(g('Dönem')||'Her ikisi',['Güz','Bahar','Her ikisi']),yy:+g('Yarıyıl')||'',tur:norm(g('Tür')||'Seçmeli',['Seçmeli','Zorunlu','Sabit']),zs:String(g('Z/S')||'S').trim().toUpperCase(),tu:String(g('T/U')||'3/0').trim(),k:g('K')===''?3:+g('K'),akts:g('AKTS')===''?'':+g('AKTS')};
+  const e=[];if(!c.p)e.push('program tanınmadı');if(!c.ad)e.push('ders adı yok');if(!c.donem)e.push('dönem Güz, Bahar ya da Her ikisi olmalı');if(!c.tur)e.push('tür Seçmeli, Zorunlu ya da Sabit olmalı');if(c.tur!='Sabit'&&!c.hoca)e.push('öğretim üyesi yok');
+  if(e.length){errs.push(`Satır ${ln}: ${e.join(', ')}`);return null}return c}
+let pending=null;
+async function readX(file){
+  const box=$('xRes');box.innerHTML='<p class="msg">Dosya okunuyor…</p>';
+  try{if(!window.XLSX)throw new Error('Excel kütüphanesi yüklenemedi');
+    const wb=XLSX.read(await file.arrayBuffer(),{type:'array'}),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
+    const errs=[],ok=[];rows.forEach((r,i)=>{if(Object.values(r).every(v=>String(v).trim()===''))return;const c=fromRow(r,i+2,errs);if(c)ok.push(c)});
+    pending=ok;
+    box.innerHTML=`<p class="msg${errs.length?' err':''}">${ok.length} ders okundu${errs.length?`, ${errs.length} satır atlandı`:''}.</p>`+(errs.length?`<details><summary class="msg">Atlanan satırlar</summary><ul>${errs.slice(0,50).map(e=>`<li class="msg">${esc(e)}</li>`).join('')}</ul></details>`:'')+
+      (ok.length?`<div class="bar"><button class="btn pri" id="xRep">Mevcut listenin yerine koy</button><button class="btn" id="xApp">Mevcut listeye ekle</button></div><p class="hint">Eklemede aynı programdaki aynı kodlu ders yeni satırla güncellenir.</p>`:'');
+    if(ok.length){$('xRep').onclick=()=>applyX(true);$('xApp').onclick=()=>applyX(false)}}
+  catch(e){box.innerHTML=`<p class="msg err">Dosya okunamadı: ${esc(e.message)}</p>`}}
+function applyX(replace){if(!pending)return;
+  if(replace)DS=pending.slice();else pending.forEach(c=>{const i=DS.findIndex(d=>d.p==c.p&&d.kod&&d.kod==c.kod&&d.tur==c.tur&&d.donem==c.donem);if(i>=0)DS[i]=c;else DS.push(c)});
+  pending=null;syncHocalar();$('xRes').innerHTML='<p class="msg">Liste güncellendi. Kalıcı olması için "Ders listesini sunucuya kaydet" düğmesine basınız.</p>';dersler()}
+function xOut(){const ws=XLSX.utils.aoa_to_sheet([XH,...DS.map(c=>[c.p,c.kod,c.ad,c.hoca,c.donem,c.yy,c.tur,c.zs,c.tu,c.k,c.akts])]);
+  ws['!cols']=[8,12,60,32,10,8,10,6,6,5,6].map(w=>({wch:w}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Dersler');
+  saveBlob('Ders_Listesi.xlsx',new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))}
+
+// ---------- Yönetici: öğretim üyeleri ve programlar ----------
+function hocalar(){$('hTab').innerHTML='<thead><tr><th>Öğretim üyesi</th><th>Durum</th><th>Bu dönemki ders sayısı</th><th></th></tr></thead><tbody>'+
+  A.hocalar.map((h,i)=>`<tr><td><input type="text" data-hn="${i}" value="${esc(h.ad)}"></td><td><label><input type="checkbox" data-ha="${i}"${h.aktif?' checked':''}> Aktif</label></td><td>${DS.filter(c=>c.hoca==h.ad&&c.tur!='Sabit'&&dm(c)).length}</td><td><button class="lnk" data-hr="${i}">Sil</button></td></tr>`).join('')+'</tbody>'}
+function hRead(){$('hTab').querySelectorAll('[data-hn]').forEach(el=>{const i=+el.dataset.hn,old=A.hocalar[i].ad,nw=el.value.trim();if(nw&&nw!=old){DS.forEach(c=>{if(c.hoca==old)c.hoca=nw});if(KD[old]){KD[nw]=KD[old];delete KD[old]}A.hocalar[i].ad=nw}});
+  $('hTab').querySelectorAll('[data-ha]').forEach(el=>A.hocalar[+el.dataset.ha].aktif=el.checked)}
+function programlar(){$('pTab').innerHTML='<thead><tr><th>Kod</th><th>Kısa ad</th><th>Çizelgedeki tam ad</th><th>Tür</th><th>Seçmeliler ayrı tabloda</th><th>Ders aşaması son yarıyılı</th><th>Son yarıyıl</th><th></th></tr></thead><tbody>'+
+  A.programlar.map((p,i)=>`<tr><td><input type="text" data-pk="${i}" value="${esc(p.kod)}"></td><td><input type="text" data-pa="${i}" value="${esc(p.ad)}"></td><td><input type="text" data-pt="${i}" value="${esc(p.tam)}"></td><td><select data-pr="${i}"><option${p.tur=='YL'?' selected':''}>YL</option><option${p.tur=='DR'?' selected':''}>DR</option></select></td><td><label><input type="checkbox" data-ph="${i}"${p.havuz!==false?' checked':''}> Evet</label></td><td><input type="number" min="1" max="8" data-pd="${i}" value="${esc(p.ders||(p.tur=='DR'?4:2))}"></td><td><input type="number" min="1" max="8" data-ps="${i}" value="${esc(p.son)}"></td><td><button class="lnk" data-px="${i}">Sil</button></td></tr>`).join('')+'</tbody>'}
+function pRead(){const q=(a,i)=>$('pTab').querySelector(`[data-${a}="${i}"]`).value.trim();
+  A.programlar=A.programlar.map((p,i)=>{const nk=q('pk',i)||p.kod;if(nk!=p.kod){DS.forEach(c=>{if(c.p==p.kod)c.p=nk});Object.values(KD).forEach(d=>{if(d[p.kod]){d[nk]=d[p.kod];delete d[p.kod]}})}
+    return {kod:nk,ad:q('pa',i),tam:q('pt',i),tur:q('pr',i),havuz:$('pTab').querySelector(`[data-ph="${i}"]`).checked,ders:+q('pd',i)||2,son:+q('ps',i)||2}})}
+
+// ---------- Gezinme ve olaylar ----------
+function sub(s){$('subt').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s==s));$('adm').querySelectorAll('[data-v]').forEach(v=>v.hidden=v.dataset.v!=s);
+  ({durum,surec,dersler,hocalar,programlar})[s]()}
+function tab(y){$('vSec').hidden=y;$('vYon').hidden=!y;$('tSec').setAttribute('aria-pressed',!y);$('tYon').setAttribute('aria-pressed',y);if(y&&admin_ok)load().then(()=>{header();durum()})}
+$('tSec').addEventListener('click',()=>tab(false));$('tYon').addEventListener('click',()=>tab(true));
+$('names').addEventListener('click',e=>{const b=e.target.closest('.nm');if(b)pick(aktif()[+b.dataset.i])});
+$('login').addEventListener('submit',async e=>{e.preventDefault();const v=$('pin').value;$('aMsg').textContent='Kontrol ediliyor…';let ok=LOCAL;
+  if(!LOCAL){try{const r=await api({action:'auth',pin:v});ok=!!(r&&r.ok)}catch(x){}}
+  if(!ok){$('aMsg').textContent='Şifre doğrulanamadı.';return}admin_ok=true;pin=v;$('login').hidden=true;$('adm').hidden=false;await load();header();sub('durum')});
+$('subt').addEventListener('click',e=>{const b=e.target.closest('button');if(b)sub(b.dataset.s)});
+$('mat').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const h=aktif()[+b.dataset.del];
+  ask(`${h} için kaydedilmiş seçimler silinecek.`,async()=>{const r=await post({action:'delete',key:h});if(r&&r.ok){delete KD[h];durum();names()}else $('dMsg').textContent='Silinemedi.'})});
+['tgl1','tgl2'].forEach(i=>$(i).addEventListener('click',toggle));
 $('dDoc').addEventListener('click',makeDocx);
-$('dCsv').addEventListener('click',()=>saveBlob('Bahar_Ders_Kararlari.csv',new Blob([csv()],{type:'text/csv'})));
-$('dRef').addEventListener('click',async()=>{await load();adminView();names()});
-if(LOCAL)$('net').textContent='Deneme kipi: Apps Script adresi girilmediği için kayıtlar yalnızca bu tarayıcıda tutuluyor.';
-names();
-load().then(()=>{names();if(cur)pick(cur)});
+$('dCsv').addEventListener('click',()=>saveBlob('Ders_Kararlari.csv',new Blob([csv()],{type:'text/csv'})));
+$('dRef').addEventListener('click',async()=>{await load();header();durum();names()});
+$('aKay').addEventListener('click',()=>{const y=$('aYil').value.trim();if(!/^\d{4}-\d{4}$/.test(y)){$('aSMsg').textContent='Yılı 2026-2027 biçiminde yazınız.';$('aSMsg').className='msg err';return}
+  saveAyar({...A,yil:y,donem:$('aDon').value,birim:$('aBir').value.trim()},$('aSMsg'),'Kaydedildi.')});
+$('aArs').addEventListener('click',()=>ask('Kayıtlı bütün kararlar arşiv sayfasına taşınacak ve karar listesi boşaltılacak.',async()=>{const r=await post({action:'arsiv'});
+  if(r&&r.ok){KD={};$('aAMsg').textContent='Kararlar arşivlendi.';names()}else $('aAMsg').textContent='Arşivlenemedi.'}));
+$('dFil').addEventListener('change',dersler);
+$('dTab').addEventListener('click',e=>{const ed=e.target.closest('[data-ed]'),rm=e.target.closest('[data-rm]');
+  if(ed){edit=+ed.dataset.ed;formSet(DS[edit]);$('fTitle').textContent='Dersi düzenle';$('fAdd').textContent='Değişikliği uygula';$('fCan').hidden=false;$('fForm').scrollIntoView({behavior:'smooth',block:'center'})}
+  if(rm){const c=DS[+rm.dataset.rm];ask(`${c.kod} ${c.ad} listeden silinecek.`,()=>{DS.splice(+rm.dataset.rm,1);dersler()})}});
+function endEdit(){edit=-1;formSet(null);$('fTitle').textContent='Ders ekle';$('fAdd').textContent='Listeye ekle';$('fCan').hidden=true}
+$('fCan').addEventListener('click',endEdit);
+$('fAdd').addEventListener('click',()=>{const c=formGet(),m=$('fMsg');
+  if(!c.ad||(c.tur!='Sabit'&&!c.hoca)){m.className='msg err';m.textContent='Ders adı ve öğretim üyesi zorunludur.';return}
+  if(edit>=0)DS[edit]=c;else DS.push(c);syncHocalar();m.className='msg';m.textContent=edit>=0?'Ders güncellendi.':'Ders eklendi.';endEdit();dersler()});
+$('xIn').addEventListener('change',e=>{const f=e.target.files[0];if(f)readX(f);e.target.value=''});
+$('xOut').addEventListener('click',xOut);
+$('dSave').addEventListener('click',async()=>{const m=$('dsMsg');m.textContent='Kaydediliyor…';syncHocalar();
+  const r=await post({action:'setDersler',dersler:DS.map(c=>COLS.map(k=>c[k]))});const r2=r&&r.ok?await post({action:'setAyar',ayar:A}):r;
+  m.className='msg'+(r2&&r2.ok?'':' err');m.textContent=r2&&r2.ok?'Ders listesi kaydedildi.':'Kaydedilemedi.';names()});
+$('hAdd').addEventListener('click',()=>{hRead();const v=$('hNew').value.trim();if(v&&!A.hocalar.some(h=>h.ad==v))A.hocalar.push({ad:v,aktif:true});$('hNew').value='';hocalar()});
+$('hTab').addEventListener('click',e=>{const b=e.target.closest('[data-hr]');if(!b)return;hRead();const h=A.hocalar[+b.dataset.hr];
+  if(DS.some(c=>c.hoca==h.ad)){$('hMsg').className='msg err';$('hMsg').textContent='Bu öğretim üyesine ait dersler var. Silmek yerine pasif yapınız.';return}A.hocalar.splice(+b.dataset.hr,1);hocalar()});
+$('hSave').addEventListener('click',async()=>{hRead();const r=await post({action:'setDersler',dersler:DS.map(c=>COLS.map(k=>c[k]))});
+  const ok=r&&r.ok&&await saveAyar({...A},$('hMsg'),'Kaydedildi.');if(!ok){$('hMsg').className='msg err';$('hMsg').textContent='Kaydedilemedi.'}hocalar()});
+$('pAdd').addEventListener('click',()=>{pRead();A.programlar.push({kod:'YENI',ad:'Yeni program',tam:'YENİ PROGRAM TEZLİ YÜKSEK LİSANS',tur:'YL',ders:2,son:4});programlar()});
+$('pTab').addEventListener('click',e=>{const b=e.target.closest('[data-px]');if(!b)return;pRead();const p=A.programlar[+b.dataset.px];
+  if(DS.some(c=>c.p==p.kod)){$('pMsg').className='msg err';$('pMsg').textContent='Bu programa ait dersler var. Önce dersleri siliniz.';return}A.programlar.splice(+b.dataset.px,1);programlar()});
+$('pSave').addEventListener('click',async()=>{pRead();if(new Set(A.programlar.map(p=>p.kod)).size!=A.programlar.length){$('pMsg').className='msg err';$('pMsg').textContent='Program kodları birbirinden farklı olmalıdır.';return}
+  const r=await post({action:'setDersler',dersler:DS.map(c=>COLS.map(k=>c[k]))});const ok=r&&r.ok&&await saveAyar({...A},$('pMsg'),'Kaydedildi.');if(!ok){$('pMsg').className='msg err';$('pMsg').textContent='Kaydedilemedi.'}programlar()});
 
+load().then(()=>{syncHocalar();header();names()});
 }
 </script>
 </body>
